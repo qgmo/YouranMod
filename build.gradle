@@ -166,11 +166,12 @@ test {
 // 完整包：reobfJar 的产物 YouranServer-<版本>.jar（产物名沿用以前的 YouranServer，服主 11-18）（服务器用，也能单人游戏；单人游戏里有游戏内网络）。
 // 客户端包：YouranServer-<版本>-client.jar，发给玩家。只比完整包少服务端的实现：server/net 包（服务端权威的网络实现：
 // 路由器、地址分配表、DNS 根 / 顶级域 / 递归解析器、NTP、机房服务、测试网站、网卡的服务端校验、测试命令、网络配置）
-// 与 server/lang 包（服务端翻译读语言目录与模组 jar 的实现；接口 api.lang 两端都在，客户端包里只有服务端英文）。
+// 与 server/lang 包（服务端翻译读语言目录与模组 jar 的实现；接口 api.lang 两端都在，客户端包里只有服务端英文），
+// 以及只给服务端网站用的资源（assets/youranmod/rumen/：入门教程站 rumen.yr 的页面与实例）。
 // 两端共用的协议栈、网络包、公开 api 包、已有的其他内容照旧都在。不像 YouranSCP 那样严格（服主 11-14）：只查这几个包。
 // 打完包后检查（checkClientJar）：客户端包里没有这些包下的文件，别的类也没有直接引用它们；
 // 按类名加载的只许 clientReflectiveServerClasses 里登记的（找不到时安静跳过）。不过就删掉产物、构建失败。
-def clientExcludedPrefixes = ['moe/qingu/youran/server/net/', 'moe/qingu/youran/server/lang/']
+def clientExcludedPrefixes = ['moe/qingu/youran/server/net/', 'moe/qingu/youran/server/lang/', 'assets/youranmod/rumen/']
 def clientReflectiveServerClasses = ['moe.qingu.youran.server.net.NetworkServer', 'moe.qingu.youran.server.lang.ServerLangLoader']
 def reobfJarFile = tasks.named('reobfJar').flatMap { it.archiveFile }
 
