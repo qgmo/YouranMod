@@ -1,0 +1,38 @@
+<h1>INT F9h 加密卡</h1>
+<p>个人电脑的加密卡装好软中断 F9h，向量往后 3 字节是 <code>YRTLS</code>。调用约定同 INT F8h：AH 功能号，BX 会话号；CF = 1 时 AX 是错误码；DS:SI 进、ES:DI 出，每个字节另算 40 个周期。普通电脑的加密卡用端口，功能相同（见下面）。</p>
+<table class="t">
+<tr><th>AH</th><th>功能</th><th>进</th><th>出</th></tr>
+<tr><td>00</td><td>卡的信息</td><td>ES:DI 128 字节</td><td>见下</td></tr>
+<tr><td>01</td><td>开会话</td><td>AL = 0 客户端：DS:SI 对方的名字（0 结尾）；AL = 1 服务器</td><td>AX 会话号（1～8）。客户端的第一段握手马上就在待发的密文里</td></tr>
+<tr><td>02</td><td>关会话</td><td>BX</td><td>已建立的放进 close_notify</td></tr>
+<tr><td>03</td><td>释放会话</td><td>BX</td><td>会话号作废</td></tr>
+<tr><td>0F</td><td>等卡</td><td>BX，CX 最多几个滴答</td><td>AL 状态；等的时候电脑歇着</td></tr>
+<tr><td>10</td><td>喂密文</td><td>BX，DS:SI，CX</td><td>AX 收下多少</td></tr>
+<tr><td>11</td><td>取明文</td><td>BX，ES:DI，CX 最多多少</td><td>AX</td></tr>
+<tr><td>12</td><td>喂明文</td><td>BX，DS:SI，CX</td><td>AX（握手没完时是 0）</td></tr>
+<tr><td>13</td><td>取待发的密文</td><td>BX，ES:DI，CX 最多多少</td><td>AX</td></tr>
+<tr><td>14</td><td>状态</td><td>BX</td><td>AL 状态，AH 原因，BH 对方告警的编号，CX 可取的明文，DX 待发的密文，SI 现在能喂多少密文，DI 能喂多少明文</td></tr>
+<tr><td>15</td><td>连接信息</td><td>BX，ES:DI，CX 缓冲大小</td><td>CX 长度；文字：版本与密码套件、subject、issuer，每行 CR LF</td></tr>
+<tr><td>20</td><td>生成私钥 A</td><td>—</td><td>EC P-256，不出卡；换掉原来的 A 和它的证书</td></tr>
+<tr><td>21</td><td>装私钥 B</td><td>DS:SI，CX（≤ 8192）</td><td>PKCS#8 或 EC PRIVATE KEY，PEM 或 DER；只在内存里</td></tr>
+<tr><td>22</td><td>出 CSR</td><td>DS:SI 名字（空格隔开，1～10 个，0 结尾），ES:DI，CX 缓冲大小</td><td>CX PEM 的长度；放不下时错误 10，CX 是要多大</td></tr>
+<tr><td>23</td><td>装证书链</td><td>DS:SI PEM（叶子在前），CX（≤ 16384）</td><td>核对和私钥配对、能链到可信的根</td></tr>
+<tr><td>24</td><td>删私钥与证书</td><td>—</td><td>A、B 都删</td></tr>
+</table>
+<p>CSR、证书链、服务器会话用的私钥：有 B 用 B，没有用 A。</p>
+<h2>会话状态（AH=14 的 AL）</h2>
+<p>0 握手中，1 卡在算（这一秒握手太多，用 0F 等），2 已建立，3 对方已关（还能发），4 自己已关（还能收），5 已关，6 失败（AH 是原因，见<a href="/ref/errors">错误码</a>）。</p>
+<h2>卡的信息（128 字节）</h2>
+<p>0 版本；1 各位：0 有私钥 A、1 A 有证书、2 有私钥 B、3 B 有证书、4 知道可信的根；2 每秒握手数；3 同时会话数；4～5 每秒多少 KB；6 开着的会话数；7 会话表大小（8）；8～39 可信的根的名字；40～103 现在用的证书的第一个名字；104～118 它的到期时间 <code>YYYYMMDDhhmmssZ</code>。</p>
+<h2>端口</h2>
+<table class="t">
+<tr><th>个人电脑</th><th>普通电脑</th><th>读</th><th>写</th></tr>
+<tr><td>320h</td><td>68h</td><td>状态：第 1 位上个命令失败、第 2 位有事件（普通电脑）、第 3 位输出 FIFO 有字节</td><td>命令（同功能号，0F 不认）</td></tr>
+<tr><td>321h</td><td>69h</td><td>输出：AX BX CX DX SI DI 六个字，然后是 ES:DI 的数据</td><td>参数：AL、CX（字），然后是 DS:SI 的数据</td></tr>
+<tr><td>322h</td><td>6Ah</td><td>当前会话号</td><td>选会话（BX）</td></tr>
+<tr><td>323h</td><td>6Bh</td><td>上个命令的错误码</td><td>—</td></tr>
+<tr><td>324h、325h</td><td>—</td><td>输出 FIFO 的字节数</td><td>—</td></tr>
+<tr><td>—</td><td>6Ch、6Dh</td><td>当前会话可取的明文</td><td>—</td></tr>
+<tr><td>—</td><td>6Eh</td><td>事件：第 0 位有明文、第 1 位有待发的密文、第 2 位有会话的状态变了</td><td>写 1 清第 2 位</td></tr>
+<tr><td>—</td><td>6Fh</td><td>当前会话的状态（没用的会话读 FFh）</td><td>—</td></tr>
+</table>

@@ -1,0 +1,11 @@
+<h1>键盘输入</h1>
+<p><code>INPUT "提示"; 变量</code> 显示提示和一个问号，等你输入、按回车，把输入的值放进变量。变量是数字的，输入的就要是数字，不然它会显示“?Redo from start”让你重新输入。</p>
+{{code gwbasic/AVERAGE.BAS}}
+{{out gwbasic/AVERAGE.out 运行结果（输入 3、4、10、7）}}
+<h2>其他输入方式</h2>
+<table class="t">
+<tr><th>写法</th><th>作用</th></tr>
+<tr><td><code>INPUT A, B</code></td><td>一次输入几个值，用逗号隔开</td></tr>
+<tr><td><code>LINE INPUT "提示"; A$</code></td><td>整行读进来，逗号、引号都算在内（INPUT 会把逗号当成分隔）</td></tr>
+<tr><td><code>A$ = INKEY$</code></td><td>看一眼有没有按键，不等：有就是那个字符，没有是空字符串</td></tr>
+</table>

@@ -1,0 +1,9 @@
+B:\>F83
+
+8086 Forth 83 Model
+Version 2.1.0 Modified 01Jun84
+: SQUARE  DUP * ;  ok
+5 SQUARE . 25  ok
+: STARS  0 DO 42 EMIT LOOP ;  ok
+10 STARS ********** ok
+3 4 + 2 * . 14  ok

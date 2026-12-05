@@ -1,0 +1,28 @@
+<h1>软驱与工具盘</h1>
+<p>A: 盘是机器里的，换不了。要从别处拿程序、或者把文件带走，用软盘：个人电脑的软驱是 B: 盘，5.25 英寸、360K，软盘随时可以插、可以退。新的个人电脑带一个软驱；拆掉软驱以后 B: 还在，只是一用就报“drive not ready”。</p>
+
+<h2>工具盘</h2>
+<p>MineBay 上卖五张工具盘，买来插进软驱就能用。盘上的说明文件都叫 <code>README.TXT</code>，英文的。</p>
+<table class="t">
+<tr><th>盘</th><th>卷标</th><th>主要内容</th><th>看哪一章</th></tr>
+<tr><td>BASIC 盘</td><td>GW-BASIC</td><td>GWBASIC.EXE 和几个示例</td><td><a href="/gwbasic/">GW-BASIC 教程</a></td></tr>
+<tr><td>汇编盘</td><td>ASSEMBLY</td><td>MSA 汇编器、DEBUG</td><td><a href="/lang/asm">汇编</a></td></tr>
+<tr><td>C 语言盘</td><td>SMALL-C</td><td>Small-C 编译器、汇编器、链接器、BUILD.BAT</td><td><a href="/lang/">C 语言</a></td></tr>
+<tr><td>Forth 盘</td><td>F83</td><td>F83 Forth</td><td><a href="/lang/forth">Forth</a></td></tr>
+<tr><td>网络工具盘</td><td>NETWORK</td><td>SOCK.SYS、PING、TLSGET、CERTREQ 和联网示例</td><td><a href="/net/">联网</a></td></tr>
+</table>
+
+<h2>用盘上的程序</h2>
+<p>插上 BASIC 盘看看里面有什么，把 GWBASIC.EXE 拷到 A: 上（以后不插这张盘也能用），再换到 B: 盘列一下 BASIC 程序：</p>
+{{screen pc/floppy.out}}
+<p>COPY 的写法是 <code>COPY 从哪 到哪</code>，“到哪”只写盘符时文件名不变。换到 B: 以后，<code>DIR</code>、运行程序都是在 B: 上；打 <code>A:</code> 换回来。</p>
+<p>工具盘可以往上写（存你自己的程序），不影响别的同款工具盘。</p>
+
+<h2>空白软盘：FORMAT</h2>
+<p>新的空白软盘要先格式化才能用：</p>
+<pre class="cmd">FORMAT B: /V:DATA</pre>
+<p>它会提示插盘、按回车，然后逐道格式化并检查，最后报总共多少字节、有没有坏扇区、还能用多少。<code>/V:</code> 后面是卷标（不写时会问）。<code>/Q</code> 是快速格式化（只用于已经格式化过的盘）。FORMAT 只认 B: 里的 360K 软盘。</p>
+
+<h2>复制整张盘：DISKCOPY</h2>
+<p><code>DISKCOPY</code> 把一张盘整个复制到另一张：先读进源盘，提示换盘，再写到目标盘上；目标盘没格式化的话一边格式化一边写。只有一个软驱，所以中途要换一次盘。</p>
+<div class="tip">软盘用久了会坏：读写得越多，越容易出坏扇区。重要的东西多拷一份。</div>

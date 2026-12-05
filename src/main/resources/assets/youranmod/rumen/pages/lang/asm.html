@@ -1,0 +1,35 @@
+<h1>汇编（MSA 与 DEBUG）</h1>
+<p>汇编盘上有两个工具：MSA 是 8086 汇编器，把 <code>.ASM</code> 源文件汇编成 <code>.COM</code> 程序；DEBUG 用来看内存、反汇编、一步一步执行程序。</p>
+
+<h2>MSA 的写法</h2>
+<ul class="list">
+<li>十六进制写成 <code>0x21</code>，不是 <code>21h</code>。</li>
+<li>逗号后面不要空格：<code>mov ah,9</code>。</li>
+<li>内存操作数要写清大小：<code>byte[bx+2]</code>、<code>word[si]</code>。</li>
+<li>.COM 程序从 100h 开始：源文件开头写 <code>org 0x100</code>。</li>
+<li>以 <code>;</code> 开头的是注释。</li>
+</ul>
+<p>下面的程序用 DOS 的功能 2（INT 21h，AH=2，DL=字符）显示 0 到 9，再用功能 9 显示一个换行，最后功能 4Ch 退出：</p>
+{{code lang/COUNT.ASM}}
+{{screen lang/count.out}}
+<p>MSA 汇编两遍：第一遍时后面才定义的标号还不知道，会有警告；只要第二遍是 0 个错误、0 个警告就好。</p>
+
+<h2>MSA 的几个坑</h2>
+<ul class="list">
+<li>条件跳转只能跳前后 127 字节以内，超了它不报错，编出来的是错的。远的地方用反过来的条件跳过一个 <code>jmp</code>。</li>
+<li><code>shl ax,1</code> 会编成 8088 上没有的指令（80186 才有）；左移一位用 <code>add ax,ax</code>。</li>
+<li><code>db</code> 一行以字符串结尾时后面会多一个 0。实例最后一行把 <code>$</code> 写成 <code>0x24</code>，就没有这个问题。</li>
+</ul>
+
+<h2>DEBUG</h2>
+<p><code>DEBUG COUNT.COM</code> 把程序读进来，提示符是 <code>-</code>。常用的命令：</p>
+<table class="t">
+<tr><th>命令</th><th>作用</th></tr>
+<tr><td><code>U 100</code></td><td>从 100h 起反汇编</td></tr>
+<tr><td><code>D 100</code></td><td>看内存</td></tr>
+<tr><td><code>A 100</code></td><td>直接在内存里写汇编</td></tr>
+<tr><td><code>T</code>、<code>P</code></td><td>执行一条指令（P 遇到 CALL、INT 时整个执行完）</td></tr>
+<tr><td><code>G</code></td><td>运行</td></tr>
+<tr><td><code>Q</code></td><td>退出</td></tr>
+</table>
+<p>盘上的 MSA.TXT、DEBUG.TXT 是完整的说明。</p>

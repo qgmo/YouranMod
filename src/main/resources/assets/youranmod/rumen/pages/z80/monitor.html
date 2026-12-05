@@ -1,0 +1,21 @@
+<h1>中断键与监控程序</h1>
+<p>程序陷进死循环时先按 Esc：BASIC 会停下，显示 <code>Escape</code>。Esc 不管用（比如程序用 <code>*ESC OFF</code> 关掉了 Esc）时，按终端上的“复位”按钮：电脑复位，进到 ROM 里的<b>监控程序</b>，屏幕上是 <code>*BREAK*</code> 和监控程序的提示符 <code>&gt;</code>（后面跟一个方块光标）。</p>
+{{screen z80/break.out}}
+<p>复位不清内存，也不动盘上的文件。</p>
+
+<h2>监控程序的命令</h2>
+<p>命令都是两个字母，数字都是十六进制：</p>
+<table class="t">
+<tr><th>命令</th><th>作用</th></tr>
+<tr><td><code>DU 起点 终点</code></td><td>看内存，每行 8 个字节和对应的字符</td></tr>
+<tr><td><code>EN 地址 字节 字节 …</code></td><td>改内存，也可以写 <code>"文字"</code></td></tr>
+<tr><td><code>GO 地址</code></td><td>调用那里的机器码程序</td></tr>
+<tr><td><code>IN 端口</code>、<code>OU 端口 值</code></td><td>读、写 I/O 端口</td></tr>
+<tr><td><code>BA</code></td><td>回到 BASIC</td></tr>
+<tr><td><code>CL</code></td><td>清屏</td></tr>
+<tr><td><code>HE</code></td><td>帮助</td></tr>
+</table>
+<p>BBC BASIC 的程序从内存 4E00h 起存放。复位前内存里有一行 <code>10 PRINT "STILL HERE"</code>，在监控程序里能看到它；回到 BASIC 以后用 <code>OLD</code> 把它找回来：</p>
+{{screen z80/monitor.out}}
+<p><code>BA</code> 是重新启动 BASIC，程序看起来没了；<code>OLD</code> 把还留在内存里的程序认回来。没存盘的程序，复位以后先 OLD 再 SAVE。</p>
+<p>端口 7Ch 的第 0 位表示“这台电脑有盘”。端口的用法见 <a href="/bbc/memory">内存、端口与时间</a>和<a href="/ref/z80">普通电脑的端口</a>。</p>

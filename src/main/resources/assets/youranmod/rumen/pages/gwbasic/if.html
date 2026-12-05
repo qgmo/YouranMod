@@ -1,0 +1,13 @@
+<h1>条件判断</h1>
+<p><code>IF 条件 THEN 语句 ELSE 语句</code>：条件成立做 THEN 后面的，不成立做 ELSE 后面的（ELSE 可以不写）。整个 IF 写在一行里。</p>
+<table class="t">
+<tr><th>比较</th><th>意思</th></tr>
+<tr><td><code>=</code></td><td>等于</td></tr>
+<tr><td><code>&lt;&gt;</code></td><td>不等于</td></tr>
+<tr><td><code>&lt;</code>、<code>&gt;</code>、<code>&lt;=</code>、<code>&gt;=</code></td><td>小于、大于、小于等于、大于等于</td></tr>
+</table>
+<p>几个条件用 <code>AND</code>（都成立）、<code>OR</code>（有一个成立）、<code>NOT</code>（不成立）连起来。字符串也能比较，按字典顺序。</p>
+<p>这个实例用 INPUT 问一个数（下一篇细讲），输入 15：</p>
+{{code gwbasic/IF.BAS}}
+{{out gwbasic/IF.out}}
+<p>THEN 后面要做好几件事时，用冒号隔开写在同一行，或者跳到别处去做：<code>IF A &lt; 0 THEN 200</code> 就是条件成立时跳到第 200 行（GOTO 200）。</p>

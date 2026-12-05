@@ -179,6 +179,7 @@ public final class NavServer implements NavService.Env {
         out.add(new NavDirectory.Decl(NavService.HELP, SiteInfo.of("180 帮助", SiteInfo.Category.TOOL, "设主页、投广告、举报"), false));
         out.add(new NavDirectory.Decl("captcha.yr", SiteInfo.of("人机验证", SiteInfo.Category.TOOL, "给网站用的图片验证码"), false));
         out.add(new NavDirectory.Decl("location.yr", SiteInfo.of("位置验证", SiteInfo.Category.TOOL, "给网站用：核对电脑的位置"), false));
+        out.add(new NavDirectory.Decl(moe.qingu.youran.server.net.rumen.RumenSite.NAME, SiteInfo.of("入门教程", SiteInfo.Category.TOOL, "个人电脑、普通电脑的编程与联网入门"), false));
         return out;
     }
 

@@ -1,0 +1,22 @@
+<h1>两台电脑互相通信</h1>
+<p>网页只是 TCP 上的一种用法。两台电脑之间可以随便约一个端口、随便发什么。这一篇用 7000 口发一行一行的文字。</p>
+
+<h2>两台个人电脑：NETSEND 与 NETRECV</h2>
+<p>BASIC 盘上的 NETRECV.BAS 在 7000 口等对方连上，把收到的一行行显示出来；NETSEND.BAS 问对方的地址（或名字），连过去，你打一行就发一行，打空行结束。两台都要装好 SOCK.SYS。</p>
+<p>先在收的那台（地址 fd00::12:34:56:0）运行 <code>GWBASIC NETRECV.BAS</code>，再在发的那台运行 <code>GWBASIC NETSEND.BAS</code>：</p>
+{{out net/send.out 发的那台}}
+{{out net/recv.out 收的那台}}
+<p>NETSEND 每发一行就 OPEN、PRINT #、CLOSE 一次：GW-BASIC 写文件时先攒着，CLOSE 才会马上发出去。</p>
+
+<h2>普通电脑收、个人电脑发</h2>
+<p>两种电脑说的是同一种 TCP，可以互相通信。普通电脑上用 NET.BBC 写一个收的程序：</p>
+{{code net/RECV.BAS}}
+<p>普通电脑（地址 fd00::5:80:0:1）运行它，个人电脑运行 NETSEND.BAS 连过去：</p>
+{{out net/RECV-pc.out 个人电脑（NETSEND.BAS）}}
+{{out net/RECV.out 普通电脑（RECV.BAS）}}
+<p>60 行有了连接以后就关掉在听的套接字：只接一位。收到的每一段原样 PRINT，对方发来的回车换行就是换行。</p>
+<h2>普通电脑的地址</h2>
+<p>要让别人连得上，对方要知道你的地址。个人电脑用 PING 不带参数看。普通电脑没有 PING，可以问网卡：命令 00 读出 64 字节的卡的信息，第 8～23 字节就是地址（见<a href="/ref/nic">网卡的信息</a>）。</p>
+{{code net/MYADDR.BAS}}
+{{out net/MYADDR.out}}
+<p>这样显示的地址没有把连续的 0 缩写成 <code>::</code>，意思一样，浏览器里照样能用。</p>

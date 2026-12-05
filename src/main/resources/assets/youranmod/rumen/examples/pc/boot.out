@@ -1,0 +1,14 @@
+Youran PC BIOS 1.0   8088 4.77 MHz   640K RAM
+
+FreeDOS kernel 2043 (build 2043 OEM:0xfd) [compiled May 13 2021]
+Kernel compatibility 7.10 - WATCOMC - FAT32 support
+
+(C) Copyright 1995-2012 Pasquale J. Villani and The FreeDOS Project.
+All Rights Reserved. This is free software and comes with ABSOLUTELY NO
+WARRANTY; you can redistribute it and/or modify it under the terms of the
+GNU General Public License as published by the Free Software Foundation;
+either version 2, or (at your option) any later version.
+ - InitDiskno hard disks detected
+
+FreeCom version 0.86 - WATCOMC - XMS_Swap [Dec 30 2024 22:10:51]
+A:\>

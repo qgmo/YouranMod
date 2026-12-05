@@ -1,0 +1,12 @@
+>*DIR B:*.*
+B: NET      BBC     B: CERT     BBC     B: HTTPD    BBC
+>*DRIVE B:
+>*DIR
+B: NET      BBC     B: CERT     BBC     B: HTTPD    BBC
+>SAVE "TRY"
+
+CP/M Error
+>*DRIVE A:
+>*DIR C:
+
+CP/M Error

@@ -1,0 +1,14 @@
+A:\>DIR
+ Volume in drive A has no label
+ Volume Serial Number is BD53-439E
+ Directory of A:\
+
+KERNEL   SYS        46,485  01-01-80 12:00a
+COMMAND  COM        87,772  01-01-80 12:00a
+FDCONFIG SYS            67  01-01-80 12:00a
+AUTOEXEC BAT            57  01-01-80 12:00a
+EDIT     EXE        67,530  01-01-80 12:00a
+FORMAT   COM         3,194  01-01-80 12:00a
+DISKCOPY COM         1,877  01-01-80 12:00a
+         7 file(s)        206,982 bytes
+         0 dir(s)         307,200 bytes free

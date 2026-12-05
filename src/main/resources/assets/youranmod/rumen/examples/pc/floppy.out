@@ -1,0 +1,31 @@
+A:\>DIR B:
+ Volume in drive B is GW-BASIC
+ Volume Serial Number is 9F9B-546E
+ Directory of B:\
+
+GWBASIC  EXE        51,296  01-01-80 12:00a
+LICENSE  TXT         1,162  01-01-80 12:00a
+GUESS    BAS           372  01-01-80 12:00a
+HELLO    BAS           173  01-01-80 12:00a
+NET      TXT           923  01-01-80 12:00a
+NETRECV  BAS         1,260  01-01-80 12:00a
+NETSEND  BAS         1,231  01-01-80 12:00a
+README   TXT           857  01-01-80 12:00a
+         8 file(s)         57,274 bytes
+         0 dir(s)         300,032 bytes free
+A:\>COPY B:GWBASIC.EXE A:
+B:GWBASIC.EXE =>> A:GWBASIC.EXE
+A:\>B:
+B:\>DIR *.BAS
+ Volume in drive B is GW-BASIC
+ Volume Serial Number is 9F9B-546E
+
+ Directory of B:\
+
+GUESS    BAS           372  01-01-80 12:00a
+HELLO    BAS           173  01-01-80 12:00a
+NETRECV  BAS         1,260  01-01-80 12:00a
+NETSEND  BAS         1,231  01-01-80 12:00a
+         4 file(s)          3,036 bytes
+         0 dir(s)         300,032 bytes free
+B:\>A:

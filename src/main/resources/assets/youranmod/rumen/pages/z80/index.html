@@ -1,0 +1,22 @@
+<h1>认识普通电脑</h1>
+<p>普通电脑是一台 Z80 机器：处理器约 2 MHz，48K 内存，屏幕 64 列 × 30 行，能显示汉字。机器里有一张 128K 的盘（A: 盘）。它没有 DOS 那样的命令行，开机直接进 BBC BASIC：屏幕上的 <code>&gt;</code> 就是 BASIC 的提示符。</p>
+
+<h2>开机</h2>
+<p>开机时它先运行 A: 盘上的程序 <code>BOOT</code>，BOOT 把同一张盘上的 <code>LINK.TXT</code> 显示出来（电脑的主人写的一段话、一个网址），然后停在 <code>&gt;</code>。没有 LINK.TXT 时屏幕上只有一个 <code>&gt;</code>。</p>
+<ul class="list">
+<li>LINK.TXT 是普通的文本文件，能改能删。</li>
+<li>BOOT 也是普通的 BASIC 程序（BOOT.BBC）。删掉它（<code>*ERA BOOT.BBC</code>）开机就直接显示 BASIC 的横幅；把你自己的程序存成 BOOT，开机就自动运行它。</li>
+</ul>
+
+<h2>马上试一试</h2>
+<p>在 <code>&gt;</code> 后面打一行，按回车：</p>
+<pre class="cmd">PRINT 2+2
+PRINT "你好"
+PRINT HIMEM-TOP</pre>
+<p>第三行显示 BASIC 还剩多少内存可以放程序和变量，开机时大约 28K。BBC BASIC 怎么写程序，见 <a href="/bbc/">BBC BASIC 教程</a>。</p>
+
+<h2>汉字</h2>
+<p>普通电脑出厂带汉卡，屏幕上能显示汉字，键盘也能打汉字（GB2312 编码，一个汉字两个字节、占两格）。汉卡在外设槽里，可以取出来；取出以后就打不了、显示不了汉字了。</p>
+
+<h2>外设槽</h2>
+<p>普通电脑有 4 个外设槽，能装汉卡、网卡、加密卡、身份模块、定位模块。和个人电脑一样，外设只能关机插拔。插上网卡，电脑就多一块盘（B:），见<a href="/z80/disk">盘与文件</a>。</p>

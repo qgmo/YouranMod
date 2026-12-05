@@ -1,0 +1,23 @@
+<h1>GW-BASIC 简介</h1>
+<p>GW-BASIC 是 DOS 上的 BASIC 解释器，程序一行一行地写、马上就能跑，适合入门。它在 BASIC 盘上（<code>GWBASIC.EXE</code>），先把它拷到 A:，见<a href="/pc/floppy">软驱与工具盘</a>。</p>
+
+<h2>启动和退出</h2>
+<p>在 DOS 提示符下打 <code>GWBASIC</code> 启动。GW-BASIC 会清屏，显示版本和剩多少内存，然后显示 <code>Ok</code>：这就是它的提示符。打 <code>SYSTEM</code> 回到 DOS。</p>
+<p>屏幕最下面一行是功能键的提示：F1 是 LIST，F2 是 RUN，以此类推。</p>
+
+<h2>直接方式与程序方式</h2>
+<p>不带行号的一行，按回车马上执行，叫直接方式，拿来当计算器用很方便。带行号的一行是程序的一行，存在内存里，<code>RUN</code> 时才按行号从小到大执行，<code>LIST</code> 列出来。</p>
+{{screen gwbasic/session.out}}
+<p>行号一般隔 10 写，中间想插一行时有地方。再打一次同一个行号就是改这一行，只打行号就是删这一行。</p>
+
+<h2>存盘与读盘</h2>
+<table class="t">
+<tr><th>命令</th><th>作用</th></tr>
+<tr><td><code>SAVE "HI.BAS", A</code></td><td>把程序存成文本文件（加 <code>, A</code>；不加时存成 GW-BASIC 自己的格式，别的程序读不了）</td></tr>
+<tr><td><code>LOAD "HI.BAS"</code></td><td>从盘上读回来</td></tr>
+<tr><td><code>NEW</code></td><td>清掉内存里的程序</td></tr>
+<tr><td><code>LIST 20</code>、<code>LIST 10-30</code></td><td>只列出一行、一段</td></tr>
+<tr><td><code>FILES</code></td><td>看盘上的文件，可以带通配符</td></tr>
+</table>
+{{screen gwbasic/save.out}}
+<p>存成文本的 <code>.BAS</code> 文件也可以用 EDIT 打开改。在 DOS 下打 <code>GWBASIC HI.BAS</code> 会读进程序马上运行，跑完停在 <code>Ok</code>。这个教程后面的实例都这样运行。</p>

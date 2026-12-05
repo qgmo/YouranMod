@@ -1,0 +1,33 @@
+<h1>取 HTTPS 网页</h1>
+<h2>个人电脑：SOCK.SYS 的 TLS CLIENT</h2>
+<p>CONNECT 到 443 口以后，写一行 <code>TLS CLIENT 名字</code>，SOCK.SYS 就开始握手。读状态会等握手做完：成功是 <code>OPEN</code>，之后读写 TCP0 都是明文，和 HTTP 一样用。</p>
+{{screen tls/sockdos.out}}
+<p>名字是用来核对证书的，要写网站的名字。写错了（或者连到了别的网站），握手失败，状态是 <code>ERROR 22</code>：</p>
+{{screen tls/wrongname.out}}
+<table class="t">
+<tr><th>状态</th><th>意思</th></tr>
+<tr><td>ERROR 21</td><td>证书不是可信的根签的</td></tr>
+<tr><td>ERROR 22</td><td>证书上没有这个名字</td></tr>
+<tr><td>ERROR 23</td><td>证书过期了或者还没生效</td></tr>
+<tr><td>ERROR 18</td><td>没插加密卡</td></tr>
+</table>
+<p>全部的见<a href="/ref/errors">错误码</a>。GW-BASIC 的 GET.BAS 主机那一问输入 <code>https://test.yr</code>，就是这样走 HTTPS 的。</p>
+
+<h2>个人电脑：TLSGET</h2>
+<p>网络工具盘上的 <code>TLSGET 名字 [路径]</code> 是一个汇编写的例子，它不用 SOCK.SYS，自己在 INT F8h（网卡）和 INT F9h（加密卡）之间搬。它先显示连接的情况：</p>
+{{screen tls/tlsget.out 屏幕上（开头几行）}}
+<p>第二行是 TLS 的版本和密码套件，下面是证书上的名字（subject）和签发它的 CA（issuer），再往下是网页。源码在盘上：TLSGET.ASM、NETLIB.ASM。</p>
+
+<h2>普通电脑：NET.BBC 的 TLS 函数</h2>
+<p>先 <code>FN_connect</code> 连上 443 口，再 <code>FN_tls_open(名字$)</code> 在加密卡上开一个客户端会话。之后：</p>
+<ul class="list">
+<li><code>PROC_tls_send(T%,A$)</code> 把要发的明文交给卡（握手还没完时先存着）；</li>
+<li><code>PROC_tls_pump(T%,S%)</code> 在网卡和加密卡之间搬一圈，要反复调用；</li>
+<li><code>FN_tls_recv$(T%)</code> 取解出来的明文；</li>
+<li><code>FN_tls_state(T%)</code> 是会话的状态：2 已建立，3 对方关了，6 失败；</li>
+<li><code>PROC_tls_close(T%,S%)</code> 收尾：通知对方、释放会话、关连接。</li>
+</ul>
+{{code tls/BBCTLS.BAS}}
+{{out tls/BBCTLS.out}}
+<p>连到证书名字不对的网站时，会话失败（状态 6），<code>FN_t(20)</code> 查会话的状态，高字节是原因，2 是名字不对：</p>
+{{out tls/BBCTLS-fail.out 名字不对时}}

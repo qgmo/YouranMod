@@ -1,0 +1,29 @@
+A:\>ECHO Shopping list> LIST.TXT
+A:\>ECHO 3 bread>> LIST.TXT
+A:\>TYPE LIST.TXT
+Shopping list
+3 bread
+A:\>COPY LIST.TXT OLD.TXT
+LIST.TXT =>> OLD.TXT
+A:\>REN OLD.TXT BACKUP.TXT
+A:\>DIR *.TXT
+ Volume in drive A has no label
+ Volume Serial Number is BD53-439E
+
+ Directory of A:\
+
+LIST     TXT            24  01-01-80 12:00a
+BACKUP   TXT            24  01-01-80 12:00a
+         2 file(s)             48 bytes
+         0 dir(s)         305,152 bytes free
+A:\>DEL BACKUP.TXT
+one file removed.
+A:\>DIR *.TXT
+ Volume in drive A has no label
+ Volume Serial Number is BD53-439E
+
+ Directory of A:\
+
+LIST     TXT            24  01-01-80 12:00a
+         1 file(s)             24 bytes
+         0 dir(s)         306,176 bytes free

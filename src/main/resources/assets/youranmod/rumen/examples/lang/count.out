@@ -1,0 +1,18 @@
+A:\>COPY COUNT.ASM B:
+COUNT.ASM =>> B:COUNT.ASM
+A:\>B:
+B:\>MSA -oCOUNT.COM COUNT.ASM
+MSA 1.0 (build 12) Copyright(C) 2001 Robert Östling
+
+
+Pass 1/2
+Assembling file: COUNT.ASM
+0 errors, 2 warnings
+
+Pass 2/2
+Assembling file: COUNT.ASM
+0 errors, 0 warnings
+
+All files assembled.
+B:\>COUNT
+0123456789

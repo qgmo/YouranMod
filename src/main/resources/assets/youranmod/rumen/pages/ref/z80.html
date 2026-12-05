@@ -1,0 +1,34 @@
+<h1>普通电脑的端口</h1>
+<p>BBC BASIC 里 <code>GET(口)</code> 读、<code>PUT 口,值</code> 写；监控程序里 <code>IN 口</code>、<code>OU 口 值</code>。</p>
+<table class="t">
+<tr><th>口</th><th>是什么</th></tr>
+<tr><td>50h～53h</td><td>身份模块，见 <a href="/ref/proof">两个模块</a></td></tr>
+<tr><td>54h～57h</td><td>定位模块</td></tr>
+<tr><td>60h～67h</td><td>网卡，见<a href="/ref/nic">网卡的端口</a></td></tr>
+<tr><td>68h～6Fh</td><td>加密卡，见 <a href="/ref/f9">INT F9h 加密卡</a></td></tr>
+<tr><td>70h～7Fh</td><td>扩展卡（键盘、显示模式、定时器等），见下</td></tr>
+<tr><td>FEh</td><td>键盘矩阵与场消隐（同 Sorcerer）</td></tr>
+</table>
+<p>卡都不用中断，程序一遍遍地读状态口。读网卡、加密卡、模块的状态口而什么都没发生时，电脑会歇一会儿，来了包或有了结果就醒。</p>
+<h2>扩展卡 70h～7Fh</h2>
+<table class="t">
+<tr><th>口</th><th>读</th><th>写</th></tr>
+<tr><td>70h</td><td>键盘缓冲取一个字节（空时 0）</td><td>—</td></tr>
+<tr><td>71h</td><td>状态：第 0 位键盘有字节、第 3 位定时到了、第 4 位外部供电、第 7 位总是 1</td><td>命令</td></tr>
+<tr><td>73h</td><td>上个命令的结果</td><td>定时器：n 帧后来一次中断（0 取消）</td></tr>
+<tr><td>74h</td><td>复位原因：0 上电、1 中断键</td><td>中断允许：第 0 位键盘、第 2 位定时</td></tr>
+<tr><td>75h</td><td>显示模式</td><td>显示模式：第 0 位汉字显示（要装汉卡）</td></tr>
+<tr><td>79h</td><td>电量 0～100（FFh 不知道）</td><td>—</td></tr>
+<tr><td>7Ah</td><td>可用内存顶的高字节（C0h）</td><td>—</td></tr>
+<tr><td>7Ch</td><td>第 0 位：有盘</td><td>—</td></tr>
+</table>
+<h2>内存</h2>
+<table class="t">
+<tr><th>地址</th><th>内容</th></tr>
+<tr><td>0000～00FFh</td><td>零页（CP/M 式：0005h 是系统功能的入口）</td></tr>
+<tr><td>0100h～BFFFh</td><td>程序区：BBC BASIC 从 0100h 起，BASIC 程序从 4E00h（PAGE）起</td></tr>
+<tr><td>E000h～EFFFh</td><td>监控程序 ROM。开头是跳转表：E006h 等一个键（A）、E009h 显示 A、E00Ch 有没有键、E00Fh 显示 HL 处 0 结尾的字符串</td></tr>
+<tr><td>F080h～F7FFh</td><td>屏幕，每行 64 字节；<code>PRINT CHR$(?&amp;F080)</code> 读左上角</td></tr>
+</table>
+<h2>系统功能（CALL 5）</h2>
+<p>C 寄存器放功能号，同 CP/M 2.2：1 读一个键并显示、2 显示 E、6 直接读写控制台、9 显示 $ 结尾的字符串、11 有没有键、13～40 文件与盘的功能（FCB、128 字节一个记录）。另有两个扩展：249 号 DEHL 回开机以来的百分之一秒数；250 号 HL 是最多等几个百分之一秒，有键时进位标志置 1、A 是键。</p>

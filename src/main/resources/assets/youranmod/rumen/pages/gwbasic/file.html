@@ -1,0 +1,16 @@
+<h1>文件读写</h1>
+<p>程序的数据想留到下次，就写进盘上的文件。用 <code>OPEN</code> 打开文件，给它一个编号（#1、#2……），之后读写都用这个编号，最后 <code>CLOSE</code>。</p>
+<table class="t">
+<tr><th>写法</th><th>作用</th></tr>
+<tr><td><code>OPEN "F.TXT" FOR OUTPUT AS #1</code></td><td>新写（原来的内容没了）</td></tr>
+<tr><td><code>OPEN "F.TXT" FOR APPEND AS #1</code></td><td>接在后面写</td></tr>
+<tr><td><code>OPEN "F.TXT" FOR INPUT AS #1</code></td><td>读</td></tr>
+<tr><td><code>PRINT #1, …</code></td><td>写一行，写法同 PRINT</td></tr>
+<tr><td><code>LINE INPUT #1, A$</code></td><td>读一行</td></tr>
+<tr><td><code>EOF(1)</code></td><td>读完了没有</td></tr>
+<tr><td><code>CLOSE #1</code></td><td>关文件（写的东西这时才全部写到盘上）</td></tr>
+</table>
+{{code gwbasic/FILES.BAS}}
+{{out gwbasic/FILES.out}}
+<p>NOTES.TXT 是普通的文本文件，在 DOS 下 <code>TYPE NOTES.TXT</code> 也能看。</p>
+<p>别的文件操作：<code>KILL "F.TXT"</code> 删文件，<code>NAME "A.TXT" AS "B.TXT"</code> 改名，<code>FILES</code> 列文件。</p>

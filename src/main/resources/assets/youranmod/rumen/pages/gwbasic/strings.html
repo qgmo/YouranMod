@@ -1,0 +1,16 @@
+<h1>字符串</h1>
+<p>字符串变量的名字以 <code>$</code> 结尾，值写在双引号里。两个字符串用 <code>+</code> 接起来。</p>
+<table class="t">
+<tr><th>函数</th><th>结果</th></tr>
+<tr><td><code>LEN(A$)</code></td><td>长度（几个字符）</td></tr>
+<tr><td><code>LEFT$(A$, n)</code>、<code>RIGHT$(A$, n)</code></td><td>左边、右边 n 个字符</td></tr>
+<tr><td><code>MID$(A$, i, n)</code></td><td>从第 i 个起取 n 个（第一个是 1）</td></tr>
+<tr><td><code>INSTR(A$, B$)</code></td><td>B$ 在 A$ 里第一次出现的位置，没有是 0</td></tr>
+<tr><td><code>ASC(A$)</code>、<code>CHR$(n)</code></td><td>字符的编码；编码对应的字符</td></tr>
+<tr><td><code>VAL(A$)</code>、<code>STR$(n)</code></td><td>字符串变数字；数字变字符串（前面留一格符号位）</td></tr>
+<tr><td><code>STRING$(n, A$)</code></td><td>A$ 的第一个字符重复 n 次</td></tr>
+</table>
+{{code gwbasic/STRINGS.BAS}}
+{{out gwbasic/STRINGS.out}}
+<p>注意第 5 行：PRINT 一个数字时前面有一格符号位，<code>VAL("12") + 1</code> 显示成 <code> 13</code>；<code>STR$(5)</code> 也是 <code> 5</code>。</p>
+<div class="tip">GW-BASIC 的字符串里不能写双引号。要显示双引号用 <code>CHR$(34)</code>。</div>

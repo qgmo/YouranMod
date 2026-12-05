@@ -112,6 +112,9 @@ public final class NetworkServer implements ServerNetworkModule, NetworkBackend 
     static final String CA_NAME = CertificateAuthority.DOMAIN;
     /** 测试网站的国际化域名别名 */
     static final String TEST_IDN_NAME = "测试.yr";
+    /** 教程站「入门教程」（rumen.yr，服主 12-05）：两种电脑的编程与联网入门，只读的静态页 */
+    static final String HOST_RUMEN = "youranmod:rumen";
+    static final String RUMEN_NAME = moe.qingu.youran.server.net.rumen.RumenSite.NAME;
     /** 运维主机（服主 11-27）：控制台、RCON 执行 /ynet ping 等时从它发出（它们没有玩家地址） */
     static final String HOST_OPS = "youranmod:ops";
     /** 机房主机等邻居发现（重复地址检测、机房路由器的 RA）最多等多久，过了照样启动服务 */
@@ -232,6 +235,7 @@ public final class NetworkServer implements ServerNetworkModule, NetworkBackend 
         hostRequests.add(new AllocationTable.Request(HOST_OPERATOR, -1, dc));
         hostRequests.add(new AllocationTable.Request(HOST_CA, -1, dc));
         hostRequests.add(new AllocationTable.Request(HOST_OPS, -1, dc));
+        hostRequests.add(new AllocationTable.Request(HOST_RUMEN, -1, dc));
         // 路由器（YouranMod 机房的路由器照旧是 youranmod:router，机房的 ::1）
         Set<String> routerKeys = new java.util.LinkedHashSet<>();
         routerKeys.add(RouterNetwork.CORE);
@@ -647,6 +651,16 @@ public final class NetworkServer implements ServerNetworkModule, NetworkBackend 
         if (opSigner != null && operatorStack != null) {
             new OperatorService(opSigner, System::currentTimeMillis).start(operatorStack, siteTls(HOST_OPERATOR, operatorStack, Collections.singletonList(OPERATOR_NAME)));
         }
+        NetStack rumenStack = hostStacks.get(HOST_RUMEN);
+        if (rumenStack != null) {
+            try {
+                moe.qingu.youran.server.net.rumen.RumenSite site = moe.qingu.youran.server.net.rumen.RumenSite.load();
+                site.start(rumenStack, siteTls(HOST_RUMEN, rumenStack, Collections.singletonList(RUMEN_NAME)));
+                LOG.info("游戏内网络：教程站 {} 开在 {}（{} 篇）", RUMEN_NAME, hosts.get(HOST_RUMEN), site.pageCount());
+            } catch (java.io.IOException | RuntimeException e) {
+                LOG.error("游戏内网络：教程站 {} 的页面读不了，不开", RUMEN_NAME, e);
+            }
+        }
         moe.qingu.youran.server.net.pay.PayServer ps = pay;
         NetStack payStack = hostStacks.get(HOST_PAY);
         if (ps != null && payStack != null) {
@@ -762,6 +776,7 @@ public final class NetworkServer implements ServerNetworkModule, NetworkBackend 
         records.put(LOCATION_NAME, hosts.get(HOST_LOCATION));
         records.put(OPERATOR_NAME, hosts.get(HOST_OPERATOR));
         records.put(CA_NAME, hosts.get(HOST_CA));
+        records.put(RUMEN_NAME, hosts.get(HOST_RUMEN));
         if (pay != null) {
             records.put(PAY_NAME, hosts.get(HOST_PAY));
             // pay.yr 的开发者文档站（服主 11-15：长说明挪到单独的站），同一台主机，按 Host 分

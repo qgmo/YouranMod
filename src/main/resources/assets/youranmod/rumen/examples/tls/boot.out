@@ -1,0 +1,6 @@
+SOCK.SYS 1.0: network connections as DOS devices
+  data TCP0-TCP3, control TCP0CTL-TCP3CTL
+  encryption card (INT F9h): TLS CLIENT and TLS SERVER work
+
+FreeCom version 0.86 - WATCOMC - XMS_Swap [Dec 30 2024 22:10:51]
+A:\>

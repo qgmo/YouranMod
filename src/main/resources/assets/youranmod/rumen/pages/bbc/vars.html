@@ -1,0 +1,17 @@
+<h1>变量与运算</h1>
+<p>变量名可以很长，大小写不同算不同的变量。名字最后的字符决定类型：</p>
+<table class="t">
+<tr><th>写法</th><th>类型</th></tr>
+<tr><td><code>AGE%</code></td><td>整数（32 位）</td></tr>
+<tr><td><code>X</code></td><td>小数</td></tr>
+<tr><td><code>N$</code></td><td>字符串（最长 255 个字符）</td></tr>
+</table>
+<p><code>A%</code>～<code>Z%</code> 这 26 个整数变量特别：它们不随 <code>RUN</code>、<code>NEW</code> 清掉，调用机器码时还会交给 Z80 的寄存器（见<a href="/bbc/asm">内置汇编器</a>）。</p>
+{{code bbc/VARS.BAS}}
+{{out bbc/VARS.out}}
+<ul class="list">
+<li><code>7/2</code> 总是小数除法；整除用 <code>DIV</code>，余数用 <code>MOD</code>。</li>
+<li>小数放进整数变量时去掉小数部分（7.6 变成 7，不是四舍五入）。</li>
+<li>最后一行用逗号隔开：每个数字右对齐在 10 格宽的栏里。用分号隔开（<code>PRINT ;A%;" ";B%</code>）就紧挨着显示，不留空格。</li>
+</ul>
+<p>判断用的 <code>TRUE</code> 是 -1，<code>FALSE</code> 是 0。</p>

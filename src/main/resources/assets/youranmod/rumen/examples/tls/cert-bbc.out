@@ -1,0 +1,10 @@
+>CHAIN "B:CERT"
+Key B file (Enter = key A in the card):
+Made a new key A in the card
+Names: mypc.yr
+Check by HTTP or DNS (H/D): H
+Order …
+Answered the check for token …
+Certificate valid until …
+Installed in the card with key A
+>

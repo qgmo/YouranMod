@@ -1,0 +1,15 @@
+Ok
+SAVE "HI.BAS", A
+Ok
+NEW
+Ok
+LIST
+Ok
+LOAD "HI.BAS"
+Ok
+LIST 20
+20 PRINT "Hi"; I
+Ok
+FILES "*.BAS"
+HI      .BAS
+Ok

@@ -1,0 +1,20 @@
+<h1>C 语言（Small-C）</h1>
+<p>C 语言盘上是 Small-C 2.3：一个 C 语言的子集编译器，加上汇编器、链接器和库。它支持 <code>int</code>、<code>char</code> 和它们的指针、一维数组，不支持结构体、浮点数、<code>sizeof</code> 和强制类型转换。函数参数按老式 K&amp;R 的写法声明。</p>
+
+<h2>编译一个程序</h2>
+<p>盘上有一个 <code>BUILD.BAT</code>，一条命令把 <code>名字.C</code> 编成 <code>名字.EXE</code>：编译、汇编、链接三步。插上 C 语言盘，在 B: 上做：</p>
+{{code lang/TABLE.C}}
+<p>先把 TABLE.C 放到 B: 上（在 A: 写好再 <code>COPY TABLE.C B:</code>，或者在 B: 上直接用 EDIT 写），然后：</p>
+{{screen lang/build.out}}
+<p>链接最慢，整个过程大约两分钟。编出来的 TABLE.EXE 直接运行：</p>
+{{screen lang/table.out}}
+<p><code>pnum</code> 是自己写的函数：数字小于 10 时多补一个空格，让每一栏都是 4 格宽。</p>
+
+<h2>盘上的另外两个例子</h2>
+<ul class="list">
+<li><code>HELLO.C</code>：最简单的程序，<code>BUILD HELLO</code>。</li>
+<li><code>HTTPD.C</code> 和 <code>SOCK.C</code>：一个网页服务器，经网卡的软中断 INT F8h 收发，见<a href="/net/">联网</a>。</li>
+</ul>
+
+<h2>内嵌汇编</h2>
+<p><code>#asm</code> 和 <code>#endasm</code> 之间直接写 8086 汇编，能调用 C 里做不到的软中断。函数的参数在栈上，最后一个参数在 <code>[bp+4]</code>，往前依次是 <code>[bp+6]</code>、<code>[bp+8]</code>……，返回值放在 AX 里。<a href="/proof/program">程序怎么要证明</a>里的 WHERE.C 就是这样调用 INT FBh 的。</p>

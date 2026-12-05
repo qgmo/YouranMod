@@ -1,0 +1,17 @@
+<h1>GW-BASIC 网页服务器</h1>
+<p>反过来，让别人来访问你的电脑：LISTEN 80，等浏览器来，读它的请求，回一页，关掉，再 LISTEN。</p>
+{{code net/SERVE.BAS}}
+<p>运行以后，在别的电脑的浏览器里打开 <code>http://[这台电脑的地址]/</code>（地址用 PING 不带参数看）。访客收到的是：</p>
+{{out net/SERVE-page.out 访客收到的（第二位访客）}}
+<p>服务器这边一位访客显示一行；要停下按 Ctrl+Break：</p>
+{{out net/SERVE.out 服务器的屏幕}}
+<ul class="list">
+<li>第 60 行 <code>OPEN "TCP0" FOR INPUT</code> 在这里等访客，等的时候电脑歇着。</li>
+<li>70～80 行读请求：第一行是 <code>GET /路径 HTTP/1.0</code>，后面是首部，一直读到空行。</li>
+<li>回应先写 <code>HTTP/1.0 200 OK</code>、首部、一个空行，再写网页。160 行的 CLOSE 把网页发出去（会报 61，900 行接住）。</li>
+<li>访客没发完就走了时 LINE INPUT # 报 62，910 行跳去收尾、重新 LISTEN。</li>
+</ul>
+
+<h2>网络工具盘上的 HTTPD.BAS</h2>
+<p>HTTPD.BAS 是一个功能多一点的网页服务器：页面上有一个表单，访客写的留言显示在服务器的屏幕上和页面上；它会把 <code>+</code>、<code>%XX</code> 解码，把 <code>&lt; &gt; &amp;</code> 转义，免得访客往你的页面里塞东西；区块卸载回来以后自己重新 LISTEN。<code>GWBASIC B:HTTPD.BAS</code> 运行，改第 40 行就能变成 HTTPS 网站（见 <a href="/tls/server">HTTPS 网站</a>）。</p>
+<div class="tip">GW-BASIC 经 SOCK.SYS 一个字节一个字节地读写，每秒只有一两 KB。小页面没问题，大页面会慢。</div>

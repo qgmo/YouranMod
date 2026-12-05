@@ -1,0 +1,33 @@
+<h1>申请证书</h1>
+<p>要开 HTTPS 网站，加密卡里要有一把私钥和一张证书，证书上写着这台电脑的名字（比如 <code>mypc.yr</code>）。证书由 ca.yr 签发：程序让卡生成私钥、做一份证书申请（CSR），交给 ca.yr；ca.yr 核对这个名字确实归你（认证），然后把证书发回来，程序装进卡里。</p>
+<p>名字要先能查到这台电脑的地址（名字的注册不在这一篇里讲）。证书有效 90 天，剩 30 天时再申请一次。</p>
+
+<h2>私钥 A 与私钥 B</h2>
+<table class="t">
+<tr><th></th><th>私钥 A</th><th>私钥 B</th></tr>
+<tr><td>从哪来</td><td>卡里生成，永远不出卡</td><td>盘上的一个 PEM 文件，程序交给卡</td></tr>
+<tr><td>断电以后</td><td>还在（连证书一起跟着卡走，换电脑也在）</td><td>没了，要重新交给卡</td></tr>
+<tr><td>证书存哪</td><td>卡里</td><td>卡里，另存一份到盘上</td></tr>
+<tr><td>适合</td><td>一般都用它</td><td>已经有一把私钥、想自己保管</td></tr>
+</table>
+
+<h2>两种认证</h2>
+<ul class="list">
+<li>HTTP 认证（默认）：ca.yr 来访问 <code>http://名字/.well-known/acme-challenge/…</code>，申请程序自己在 80 口回答。申请时先停掉你的网页服务器。</li>
+<li>DNS 认证：程序显示一条要加的 TXT 记录，你加好以后按一个键，ca.yr 去查。</li>
+</ul>
+
+<h2>个人电脑：CERTREQ</h2>
+<p>网络工具盘上的 <code>CERTREQ</code>（Small-C 写的，源码 CERTREQ.C 也在盘上）。最简单的用法，私钥 A、HTTP 认证：</p>
+{{screen tls/certreq.out}}
+<p>订单号和到期时间每次不同。卡里原来就有私钥 A 时它直接用，加 <code>/NEW</code> 换一把新的。名字可以写好几个，空格隔开。</p>
+<p>私钥 B 加 DNS 认证：<code>/K:</code> 是私钥文件，<code>/O:</code> 是证书另存到哪，<code>/DNS</code> 换成 DNS 认证：</p>
+{{screen tls/certreq-dns.out}}
+<p>断电以后私钥 B 没了，用存下的证书装回去，不用重新申请：</p>
+{{screen tls/certreq-b.out}}
+
+<h2>普通电脑：CERT.BBC</h2>
+<p>网卡驱动盘上的 <code>CERT.BBC</code>，一问一答：私钥 B 文件（直接回车 = 用卡里的私钥 A）、名字、HTTP 还是 DNS。</p>
+{{screen tls/cert-bbc.out}}
+<p>CERT.BBC 用 BBC BASIC 一个字节一个字节地收发、解析，从选认证方式到装好证书大约要两分钟，等着就好。选私钥 B 时它还会问“存下的证书文件”（直接回车 = 重新申请），断电以后用它把证书装回去。</p>
+<p>ca.yr 拒绝时，两个程序都显示 <code>ca.yr answered</code> 和状态码、原因。</p>

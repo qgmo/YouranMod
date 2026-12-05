@@ -1,0 +1,10 @@
+A:\>B:
+B:\>PING
+Usage: PING name-or-address [count]   (count 1 to 99, default 4)
+This computer: fd00::12:34:56:0
+B:\>PING test.yr 3
+Pinging test.yr [fd00:1::80]
+Reply from fd00:1::80: seq=1 time<55ms
+Reply from fd00:1::80: seq=2 time<55ms
+Reply from fd00:1::80: seq=3 time<55ms
+Sent 3, received 3

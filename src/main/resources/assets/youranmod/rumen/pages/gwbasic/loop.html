@@ -1,0 +1,14 @@
+<h1>循环</h1>
+<h2>FOR … NEXT</h2>
+<p><code>FOR 变量 = 开始 TO 结束 [STEP 步长]</code> 到 <code>NEXT</code> 之间的语句做好几遍，每遍变量加上步长（不写 STEP 时是 1）。步长可以是负的。</p>
+{{code gwbasic/FOR.BAS}}
+{{out gwbasic/FOR.out}}
+<p>第 40 行一行里放了一整个循环；<code>PRINT I;</code> 行尾的分号让数字接着显示不换行，循环完了第 50 行的 PRINT 换行。</p>
+
+<h2>WHILE … WEND</h2>
+<p>不知道要做几遍、只知道什么时候停时，用 WHILE：条件成立就做一遍，再回去看条件。</p>
+{{code gwbasic/WHILE.BAS}}
+{{out gwbasic/WHILE.out}}
+
+<h2>GOTO</h2>
+<p><code>GOTO 行号</code> 直接跳到那一行。早年的 BASIC 程序到处是 GOTO，读起来很乱；能用 FOR、WHILE 的地方就用它们。程序陷进死循环时按 Ctrl+Break 停下。</p>

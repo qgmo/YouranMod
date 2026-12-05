@@ -1,0 +1,6 @@
+>CHAIN "B:HTTPD"
+HTTPD: port 80, any key stops
+         1 GET / HTTP/1.0
+         2 GET /hello HTTP/1.0
+Stopped
+>

@@ -1,0 +1,7 @@
+>RUN
+Waiting on port 7000
+Connected
+Hello from the PC
+This is the second line
+The sender closed the connection.
+>

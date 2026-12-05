@@ -1,0 +1,20 @@
+A:\>TYPE TCP0CTL
+IDLE
+A:\>ECHO CONNECT test.yr 80>TCP0CTL
+A:\>TYPE TCP0CTL
+OPEN
+A:\>ECHO HEAD / HTTP/1.0>TCP0
+A:\>ECHO.>TCP0
+A:\>TYPE TCP0
+HTTP/1.1 200 OK
+Date: …
+Server: YouranMod
+Content-Type: application/xhtml+xml; charset=utf-8
+Content-Length: …
+Connection: close
+
+A:\>TYPE TCP0CTL
+PEERCLOSED
+A:\>ECHO CLOSE>TCP0CTL
+A:\>TYPE TCP0CTL
+CLOSED

@@ -1,0 +1,21 @@
+<h1>第一个程序</h1>
+<p>BBC BASIC 是普通电脑上的 BASIC（BBC BASIC (Z80) 5.00）。开机停在 <code>&gt;</code> 时就可以写程序了。和别的 BASIC 一样，带行号的是程序，不带行号的马上执行。</p>
+{{code bbc/HELLO.BAS}}
+{{out bbc/HELLO.out}}
+<p>把三行敲进去，打 <code>RUN</code> 运行，<code>LIST</code> 列出来，<code>SAVE "HELLO"</code> 存盘。普通电脑能显示汉字，字符串里可以直接写中文。</p>
+
+<h2>和 GW-BASIC 不一样的地方</h2>
+<p>学过 GW-BASIC 的话，先记住这几条：</p>
+<table class="t">
+<tr><th>BBC BASIC</th><th>说明</th></tr>
+<tr><td><code>A%</code> 是整数（32 位），<code>A</code> 是小数</td><td>整数变量更快，循环变量尽量用 % 结尾的</td></tr>
+<tr><td><code>A% += 1</code></td><td>加到自己身上，还有 <code>-=</code></td></tr>
+<tr><td><code>DIV</code>、<code>MOD</code></td><td>整除、余数（没有 <code>\</code>）</td></tr>
+<tr><td><code>REPEAT … UNTIL</code>、<code>WHILE … ENDWHILE</code>、<code>CASE</code></td><td>循环和多路分支，见<a href="/bbc/control">条件与循环</a></td></tr>
+<tr><td><code>DEF PROC</code>、<code>DEF FN</code></td><td>带参数和局部变量的过程、函数，见<a href="/bbc/proc">过程、函数与数组</a></td></tr>
+<tr><td><code>?</code>、<code>!</code>、<code>$</code></td><td>直接读写内存，没有 PEEK、POKE，见<a href="/bbc/memory">内存、端口与时间</a></td></tr>
+<tr><td><code>PRINT</code> 的数字</td><td>默认右对齐在 10 格宽的栏里；前面加分号 <code>;</code> 就紧挨着</td></tr>
+</table>
+
+<h2>改程序</h2>
+<p>同一个行号再打一遍就是改这一行；只打行号就是删掉。<code>RENUMBER</code> 把行号重新排成 10、20、30……；<code>LIST 10,50</code> 列出一段。程序跑起来以后按 Esc 停下。</p>

@@ -1,0 +1,18 @@
+A:\>MD GAMES
+A:\>CD GAMES
+A:\GAMES>ECHO hi> HI.TXT
+A:\GAMES>DIR
+ Volume in drive A has no label
+ Volume Serial Number is BD53-439E
+
+ Directory of A:\GAMES
+
+.                    <DIR>  01-01-80 12:00a
+..                   <DIR>  01-01-80 12:00a
+HI       TXT             4  01-01-80 12:00a
+         1 file(s)              4 bytes
+         2 dir(s)         304,128 bytes free
+A:\GAMES>CD ..
+A:\>DEL GAMES\HI.TXT
+one file removed.
+A:\>RD GAMES

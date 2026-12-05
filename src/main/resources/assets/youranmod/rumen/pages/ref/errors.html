@@ -1,0 +1,51 @@
+<h1>错误码</h1>
+<h2>网卡（INT F8h 的 AX，网卡端口的 63h，SOCK.SYS 的 ERROR n）</h2>
+<table class="t">
+<tr><th>号</th><th>意思</th><th>号</th><th>意思</th></tr>
+<tr><td>1</td><td>功能号不认得</td><td>9</td><td>超时（重发到上限）</td></tr>
+<tr><td>2</td><td>套接字号或查询号不对</td><td>10</td><td>目标不可达</td></tr>
+<tr><td>3</td><td>套接字表满了（UDP 最多 4 个）</td><td>11</td><td>网没接通</td></tr>
+<tr><td>4</td><td>同时连接数到了上限</td><td>12</td><td>这个套接字现在不能这样用</td></tr>
+<tr><td>5</td><td>稍后再试（没有排着的连接、没有 UDP 包）</td><td>13</td><td>参数不对（SOCK.SYS：控制串写错了）</td></tr>
+<tr><td>6</td><td>UDP 端口已被占用</td><td>14</td><td>同时在查的名字太多（4 个）</td></tr>
+<tr><td>7</td><td>连接已断（对方重置；复位、休眠、断电以后原来的套接字）</td><td>15</td><td>原始模式中（包驱动在用）</td></tr>
+<tr><td>8</td><td>对方拒绝连接</td><td></td><td></td></tr>
+</table>
+<h2>SOCK.SYS 另有的</h2>
+<table class="t">
+<tr><th>ERROR</th><th>意思</th></tr>
+<tr><td>16</td><td>查不到名字</td></tr>
+<tr><td>17</td><td>没有网卡</td></tr>
+<tr><td>18</td><td>没有加密卡</td></tr>
+<tr><td>21～30</td><td>TLS 失败：20 + 加密卡的原因（下表），如 21 证书不可信、22 名字不对、23 过期、24 对方告警、27 协议出错</td></tr>
+<tr><td>31～42</td><td>加密卡开不了会话：30 + 加密卡的错误码（下表），如 33 卡忙、34 没有证书、36 名字写错、42 还没有可信的根</td></tr>
+</table>
+<h2>加密卡：会话失败的原因（INT F9h AH=14 的 AH）</h2>
+<table class="t">
+<tr><th>号</th><th>原因</th><th>号</th><th>原因</th></tr>
+<tr><td>1</td><td>证书不是可信的根签的</td><td>6</td><td>等卡等了 10 秒（握手排队超时）</td></tr>
+<tr><td>2</td><td>证书上没有这个名字</td><td>7</td><td>协议出错</td></tr>
+<tr><td>3</td><td>证书过期或还没生效</td><td>8</td><td>证书不能这样用（不是网站证书、超出域名约束）</td></tr>
+<tr><td>4</td><td>对方发来告警（BH 是编号）</td><td>9</td><td>记录比卡的缓冲大</td></tr>
+<tr><td>5</td><td>对方没给证书</td><td>10</td><td>卡复位了（会话不跨复位）</td></tr>
+</table>
+<h2>加密卡：错误码（INT F9h 的 AX，端口 6Bh）</h2>
+<table class="t">
+<tr><th>号</th><th>意思</th><th>号</th><th>意思</th></tr>
+<tr><td>1</td><td>功能号不认得</td><td>7</td><td>卡不收这把私钥</td></tr>
+<tr><td>2</td><td>会话号不对</td><td>8</td><td>证书和私钥不配对</td></tr>
+<tr><td>3</td><td>卡忙（会话都占满了）</td><td>9</td><td>证书链不对（读不了、不可信、过期、不是网站证书）</td></tr>
+<tr><td>4</td><td>没有证书（开服务器会话）</td><td>10</td><td>缓冲放不下</td></tr>
+<tr><td>5</td><td>没有私钥</td><td>11</td><td>现在不能这样做</td></tr>
+<tr><td>6</td><td>参数不对</td><td>12</td><td>还没有可信的根</td></tr>
+</table>
+<h2>身份模块与定位模块</h2>
+<p>失败的原因与错误码见 <a href="/ref/proof">INT FAh / FBh 两个模块</a>。</p>
+<h2>GW-BASIC 联网时常见的</h2>
+<table class="t">
+<tr><th>号</th><th>什么时候</th></tr>
+<tr><td>53 File not found</td><td>没装 SOCK.SYS 时打开 TCPnCTL</td></tr>
+<tr><td>61 Disk full</td><td>关一个写开着的设备时，正常，RESUME 就好（见 <a href="/net/gwclient">GW-BASIC 取网页</a>）</td></tr>
+<tr><td>62 Input past end</td><td>正好在数据末尾 LINE INPUT #</td></tr>
+<tr><td>71 Disk not ready</td><td>没有连接时往 TCPn 写</td></tr>
+</table>

@@ -1,0 +1,25 @@
+B:\>BUILD TABLE
+Compiling TABLE.C ...
+Small C, Version 2.2, Revision Level 117
+Copyright 1982, 1983, 1985, 1988 J. E. Hendrix
+
+  Pass 1
+  Pass 2
+  Pass 3
+Assembling TABLE.ASM ...
+Small Assembler, Version 1.2, Revision Level 14
+Copyright 1988 J. E. Hendrix
+
+  Pass 1
+  Pass 2
+
+     0 lines have errors
+Linking TABLE.EXE (this takes a while) ...
+Ypsilon Link, Version 1.0.2
+Copyright 2017 Zane Wagner
+
+  Pass 1
+  Pass 2
+  Pass 3
+  Pass 4
+B:\>

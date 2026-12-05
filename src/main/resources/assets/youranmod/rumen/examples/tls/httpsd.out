@@ -1,0 +1,2 @@
+HTTPD.BAS: web server on port 443 - press Ctrl+Break to stop
+Visitor 1 : GET / HTTP/1.0

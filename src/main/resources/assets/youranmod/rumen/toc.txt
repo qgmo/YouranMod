@@ -1,0 +1,74 @@
+# 入门教程（rumen.yr）的目录：章与每一篇的路径、标题。顺序就是“上一篇 / 下一篇”的顺序。
+# 章：= 章号 | 章名 | 一句话（首页的目录上显示）
+# 篇：/路径 标题（正文在 pages/路径.html，路径以 / 结尾的是 pages/路径/index.html）
+/ 首页
+
+= pc | 个人电脑入门 | 8088 与 FreeDOS：开机、常用命令、目录、软盘
+/pc/ 认识个人电脑
+/pc/dos 常用 DOS 命令
+/pc/dirs 目录与 EDIT
+/pc/floppy 软驱与工具盘
+
+= gwbasic | GW-BASIC 教程 | 个人电脑上的 BASIC，从 PRINT 到读写文件
+/gwbasic/ GW-BASIC 简介
+/gwbasic/first 第一个程序
+/gwbasic/vars 变量与运算
+/gwbasic/strings 字符串
+/gwbasic/if 条件判断
+/gwbasic/loop 循环
+/gwbasic/gosub 子程序
+/gwbasic/input 键盘输入
+/gwbasic/array 数组与 DATA
+/gwbasic/file 文件读写
+/gwbasic/error 出错处理
+
+= z80 | 普通电脑入门 | Z80 与 BBC BASIC：开机、盘与文件、监控程序
+/z80/ 认识普通电脑
+/z80/disk 盘与文件
+/z80/monitor 中断键与监控程序
+
+= bbc | BBC BASIC 教程 | 普通电脑上的 BASIC：过程与函数、内存与端口、内置汇编
+/bbc/ 第一个程序
+/bbc/vars 变量与运算
+/bbc/strings 字符串
+/bbc/control 条件与循环
+/bbc/proc 过程、函数与数组
+/bbc/file 文件
+/bbc/memory 内存、端口与时间
+/bbc/asm 内置汇编器
+
+= lang | 其他语言 | 工具盘上的 Small-C、MSA 汇编与 F83 Forth
+/lang/ C 语言（Small-C）
+/lang/asm 汇编（MSA 与 DEBUG）
+/lang/forth Forth（F83）
+
+= net | 联网 | 网卡、PING、SOCK.SYS、NET.BBC，网页服务器与客户端
+/net/ 网卡与地址
+/net/sock SOCK.SYS
+/net/gwclient GW-BASIC 取网页
+/net/gwserver GW-BASIC 网页服务器
+/net/netbbc 普通电脑与 NET.BBC
+/net/bbcserver 普通电脑上的网页服务器
+/net/chat 两台电脑互相通信
+
+= tls | HTTPS 与证书 | 加密卡、取 HTTPS 网页、申请证书、开 HTTPS 网站
+/tls/ 加密卡
+/tls/client 取 HTTPS 网页
+/tls/cert 申请证书
+/tls/server HTTPS 网站
+
+= proof | 身份模块与定位模块 | 让网站知道“谁在操作”“电脑在哪”
+/proof/ 两个模块
+/proof/program 程序怎么要证明
+
+= ref | 参考手册 | 软中断、端口、SOCK.SYS、NET.BBC 与错误码
+/ref/ 参考手册目录
+/ref/f8 INT F8h 网卡
+/ref/nic 网卡的信息、状态与事件
+/ref/sock SOCK.SYS
+/ref/pktdrv 包驱动 INT 60h
+/ref/f9 INT F9h 加密卡
+/ref/proof INT FAh / FBh 两个模块
+/ref/z80 普通电脑的端口
+/ref/netbbc NET.BBC 函数
+/ref/errors 错误码

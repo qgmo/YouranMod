@@ -1,0 +1,7 @@
+Send to (name or address)? fd00::5:80:0:1
+Connected. Type lines to send, an empty line ends.
+> Hello from the PC
+> This is the second line
+>
+Closed.
+Ok

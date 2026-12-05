@@ -1,0 +1,23 @@
+<h1>GW-BASIC 取网页</h1>
+<p>GW-BASIC 里用 SOCK.SYS（先照<a href="/net/sock">上一篇</a>装好）：控制设备用三个小子程序，数据设备像文件一样 OPEN、PRINT #、LINE INPUT #。</p>
+<pre class="cmd">800 OPEN "TCP0CTL" FOR OUTPUT AS #3: PRINT #3, C$: CLOSE #3: RETURN
+850 OPEN "TCP0CTL" FOR INPUT AS #3: LINE INPUT #3, S$: CLOSE #3: RETURN
+900 IF ERR = 61 THEN RESUME</pre>
+<p>800 行把命令 C$ 写给 TCP0CTL；850 行读一行状态到 S$；900 行是出错处理里必须有的一行，原因见下面。</p>
+{{code net/HEAD.BAS}}
+{{out net/HEAD.out}}
+
+<h2>关文件时报 61 是正常的</h2>
+<p>GW-BASIC 关一个写开着的设备（TCP0、TCP0CTL，连屏幕 CON 也一样）时会报错 61“Disk full”：它在文件末尾补一个 Ctrl+Z，而 DOS 不把 Ctrl+Z 交给设备。这时前面的内容都已经发出去了，<code>RESUME</code> 再关一次就关上了。所以用 SOCK.SYS 的程序都要有 <code>ON ERROR GOTO</code> 和 <code>IF ERR = 61 THEN RESUME</code>。</p>
+
+<h2>别的要注意的</h2>
+<ul class="list">
+<li>GW-BASIC 写文件时先攒在自己那里，攒满 128 字节或者 CLOSE 时才交给 DOS。要马上发出去，就 CLOSE（下一段再 OPEN）。</li>
+<li><code>OPEN "TCP0" FOR INPUT</code> 这一句就会等第一批数据到来。</li>
+<li><code>EOF(1)</code> 会等到有数据或者对方关了。读到最后可能多读出一个空行。</li>
+<li>正好在数据末尾 LINE INPUT # 会报 62“Input past end”，实例的 910 行接住了它。</li>
+<li>没装 SOCK.SYS 时，<code>OPEN "TCP0CTL" FOR INPUT</code> 报 53“File not found”。</li>
+</ul>
+
+<h2>网络工具盘上的 GET.BAS</h2>
+<p>GET.BAS 是一个完整的取网页程序：问你主机和路径，发 GET 请求，显示回来的整个网页。<code>GWBASIC B:GET.BAS</code> 运行。主机那一问输入 <code>https://名字</code> 就走 HTTPS（要插加密卡，见 <a href="/tls/client">取 HTTPS 网页</a>）。</p>

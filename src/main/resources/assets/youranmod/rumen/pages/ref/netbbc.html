@@ -1,0 +1,30 @@
+<h1>NET.BBC 函数</h1>
+<p>NET.BBC 在网卡的驱动盘上，行号从 30000 起，最后一行是 <code>REM YRNET1</code>。接到程序后面的三行见<a href="/net/netbbc">普通电脑与 NET.BBC</a>。失败时函数一律返回负数（负的错误码），套接字号、会话号从 1 起。</p>
+<h2>网卡</h2>
+<table class="t">
+<tr><th style="width: 36%;">函数</th><th>做什么</th></tr>
+<tr><td><code>FN_listen(端口)</code></td><td>开 TCP 套接字并监听（排队 1），返回套接字号</td></tr>
+<tr><td><code>FN_accept(s)</code></td><td>有排着的连接就接受，返回新的套接字号；没有返回 0</td></tr>
+<tr><td><code>FN_connect(名字$,端口)</code></td><td>查名字（写地址也行）、连、等到连上；返回套接字号。查不到返回 -16，连不上返回负的原因</td></tr>
+<tr><td><code>FN_recv$(s)</code></td><td>取最多 255 字节；没有时是空字符串</td></tr>
+<tr><td><code>PROC_send(s,a$)</code></td><td>发，发完为止（发送缓冲满了就等）</td></tr>
+<tr><td><code>PROC_close(s)</code></td><td>关（FIN）</td></tr>
+<tr><td><code>FN_state(s)</code></td><td>套接字状态（67h 口），见<a href="/ref/nic">网卡的状态</a></td></tr>
+</table>
+<h2>加密卡</h2>
+<table class="t">
+<tr><th style="width: 36%;">函数</th><th>做什么</th></tr>
+<tr><td><code>FN_tls_open(名字$)</code></td><td>开客户端会话（名字用来发 SNI、核对证书），返回会话号</td></tr>
+<tr><td><code>FN_tls_serve</code></td><td>开服务器会话（用卡里现在的私钥与证书）</td></tr>
+<tr><td><code>PROC_tls_pump(t,s)</code></td><td>搬一圈：卡里待发的密文交给网卡（只取网卡发得下的），网卡收到的交给卡（只取卡收得下的）；先把库里攒着的明文交给卡</td></tr>
+<tr><td><code>FN_tls_recv$(t)</code></td><td>取最多 255 字节明文</td></tr>
+<tr><td><code>PROC_tls_send(t,a$)</code></td><td>把明文交给卡；卡暂时收不下（握手没完、缓冲满）的留在库里，下次 pump 时再交</td></tr>
+<tr><td><code>FN_tls_state(t)</code></td><td>会话状态（6Fh 口），见 <a href="/ref/f9">INT F9h</a></td></tr>
+<tr><td><code>PROC_tls_close(t,s)</code></td><td>发 close_notify、搬完、释放会话、关 TCP</td></tr>
+<tr><td><code>FN_t(命令)</code></td><td>发一个加密卡命令（十进制，如 32 是 20h 生成私钥 A），读回六个寄存器到 <code>t_a%</code> <code>t_b%</code> <code>t_c%</code> <code>t_d%</code> <code>t_s%</code> <code>t_i%</code>，返回 AX（失败时负的错误码）</td></tr>
+</table>
+<h2>库里用的小函数</h2>
+<p>写自己的端口程序时可以照着用：<code>PROC_n(命令)</code> 给网卡发一个命令；<code>PROC_w(口,值)</code> 往口里写一个字（两个字节，低位在前）；<code>FN_w(口)</code> 从口里读一个字；<code>FN_e</code> 网卡上个命令的错误码（成功是 0）；<code>PROC_s(口,a$)</code> 把字符串一个字节一个字节写进口。</p>
+<p>库里的变量以 <code>t_</code> 开头（<code>t_k%()</code>、<code>t_p$()</code> 等），自己的程序别用这样的名字。</p>
+<h2>网卡驱动盘的格式</h2>
+<p>网卡上那颗 8K 的 ROM 就是一块只读的盘：开头一张目录，每项 15 字节（文件名 11 字节，CP/M 的 8 + 3、空格补齐、大写；起点 2 字节；长度 2 字节，都是低位在前），第一个字节是 00h 或 FFh 的那一项是结尾，最多 32 项；后面是文件。目录读不懂就是一块空盘。自己烧 EPROM 时照这个格式，网卡的网络功能和 ROM 里装什么无关。</p>

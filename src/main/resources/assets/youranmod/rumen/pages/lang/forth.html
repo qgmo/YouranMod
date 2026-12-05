@@ -1,0 +1,12 @@
+<h1>Forth（F83）</h1>
+<p>Forth 盘上是 F83：一个 Forth-83 系统。Forth 的数放在栈上，词（命令）从栈上取数、把结果放回栈上。打一行，回车，它做完显示 <code>ok</code>。</p>
+<ul class="list">
+<li><code>3 4 +</code>：先把 3、4 放上栈，<code>+</code> 取出两个加起来放回去。</li>
+<li><code>.</code> 取出栈顶的数显示出来。</li>
+<li><code>: 名字 … ;</code> 定义一个新词，之后就能像自带的词一样用。</li>
+<li><code>DUP</code> 把栈顶复制一份，<code>EMIT</code> 把栈顶当字符显示，<code>DO … LOOP</code> 是计数循环，<code>I</code> 是循环变量。</li>
+</ul>
+<p>在 B: 上打 <code>F83</code> 启动，照着打下面这几行：</p>
+{{screen lang/forth.out}}
+<p><code>3 4 + 2 * .</code> 算的是 (3+4)×2。Forth 没有运算符优先级，写的顺序就是算的顺序。</p>
+<p>F83 默认是十进制，<code>HEX</code> 换十六进制、<code>DECIMAL</code> 换回来。<code>WORDS</code> 列出它认识的词。打 <code>BYE</code> 回到 DOS。它还自带 8086 汇编器（<code>CODE … END-CODE</code>），盘上的 HELLO.TXT 有一个例子。</p>

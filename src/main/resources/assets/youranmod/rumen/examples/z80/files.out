@@ -1,0 +1,14 @@
+>10 PRINT "Saved on disk A:"
+>SAVE "FIRST"
+>*DIR
+A: BOOT     BBC     A: FIRST    BBC
+>NEW
+>LOAD "FIRST"
+>LIST
+   10 PRINT "Saved on disk A:"
+>*REN SECOND.BBC=FIRST.BBC
+>CHAIN "SECOND"
+Saved on disk A:
+>*ERA SECOND.BBC
+>*DIR *.*
+A:*BBCBASIC COM     A: BOOT     BBC

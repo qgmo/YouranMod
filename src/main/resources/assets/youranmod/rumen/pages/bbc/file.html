@@ -1,0 +1,19 @@
+<h1>文件</h1>
+<p>BBC BASIC 打开文件得到一个通道号，读写都用它：</p>
+<table class="t">
+<tr><th>写法</th><th>作用</th></tr>
+<tr><td><code>F%=OPENOUT "名字"</code></td><td>新建一个文件来写</td></tr>
+<tr><td><code>F%=OPENIN "名字"</code></td><td>打开来读；没有这个文件时 F% 是 0</td></tr>
+<tr><td><code>F%=OPENUP "名字"</code></td><td>打开来读写</td></tr>
+<tr><td><code>BPUT#F%,65</code></td><td>写一个字节</td></tr>
+<tr><td><code>BPUT#F%,A$</code></td><td>写一个字符串，后面自动加一个 LF（换行）</td></tr>
+<tr><td><code>C%=BGET#F%</code></td><td>读一个字节</td></tr>
+<tr><td><code>EOF#F%</code>、<code>EXT#F%</code></td><td>读完了没有；文件多长</td></tr>
+<tr><td><code>CLOSE#F%</code></td><td>关文件；<code>CLOSE#0</code> 关掉全部</td></tr>
+</table>
+<p>文本文件的一行以 CR LF 结尾（CR 是 13，LF 是 10），所以写一行用 <code>BPUT#F%,A$+CHR$13</code>：字符串、CR，再自动加上 LF。</p>
+{{code bbc/FILES.BAS}}
+{{out bbc/FILES.out}}
+<p>盘上的文件按 128 字节一块存，最后一块没写满的地方补 1Ah（Ctrl+Z）。读文本文件时读到 26 就当作结束，第 90 行就是这么做的。</p>
+<p>还有 <code>PRINT#F%,…</code> 和 <code>INPUT#F%,…</code>：它们按 BBC BASIC 自己的格式存数字和字符串，读写都用 BBC BASIC 时最省事，但存出来的不是普通的文本。</p>
+<p>星号命令也能写在程序里，单独一句、写在最后（第 120 行的 <code>*TYPE</code>）。命令要拼出来的时候用 <code>OSCLI</code>：<code>OSCLI "TYPE "+F$</code>。</p>

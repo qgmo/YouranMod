@@ -1,0 +1,31 @@
+<h1>盘与文件</h1>
+<p>普通电脑的盘按 CP/M 的规矩管：文件名最多 8 个字符加 3 个字符的扩展名，文件按 128 字节一块存。BBC BASIC 的程序存盘时扩展名默认是 <code>.BBC</code>。</p>
+
+<h2>存程序、读程序</h2>
+<table class="t">
+<tr><th>命令</th><th>作用</th></tr>
+<tr><td><code>SAVE "名字"</code></td><td>把内存里的程序存到盘上（名字.BBC）</td></tr>
+<tr><td><code>LOAD "名字"</code></td><td>读进来（不运行）</td></tr>
+<tr><td><code>CHAIN "名字"</code></td><td>读进来马上运行</td></tr>
+<tr><td><code>NEW</code></td><td>清掉内存里的程序</td></tr>
+</table>
+<div class="tip"><code>LOAD "X":RUN</code> 只会读进来，冒号后面的 RUN 不执行。要读了就跑，用 CHAIN。</div>
+
+<h2>* 命令</h2>
+<p>以 <code>*</code> 开头的是给系统的命令，管文件和盘：</p>
+<table class="t">
+<tr><th>命令</th><th>作用</th></tr>
+<tr><td><code>*DIR</code></td><td>列出 .BBC 文件；<code>*DIR *.*</code> 全部列出，<code>*DIR B:*.*</code> 列 B: 盘</td></tr>
+<tr><td><code>*TYPE 文件</code></td><td>显示文本文件</td></tr>
+<tr><td><code>*ERA 文件</code></td><td>删文件（可以带通配符）</td></tr>
+<tr><td><code>*REN 新名=旧名</code></td><td>改名（注意新名在前）</td></tr>
+<tr><td><code>*DRIVE B:</code></td><td>换当前盘</td></tr>
+<tr><td><code>*BYE</code></td><td>退出 BASIC，回到监控程序（见下一篇）</td></tr>
+</table>
+{{screen z80/files.out}}
+<p><code>*DIR *.*</code> 里带星号的 <code>*BBCBASIC COM</code> 是 BBC BASIC 本身，只读，所有电脑共用一份。</p>
+
+<h2>盘符</h2>
+<p>电脑自己的盘是 A:。外设带的盘按外设槽的顺序接着往下排：B:、C:……。网卡上有一颗存着驱动程序的芯片，插上网卡就多一块只读的盘，只装网卡时它是 B:。外设只能关机插拔，所以开着机时盘符不会变。</p>
+{{screen z80/drives.out}}
+<p>只读的盘上存不了东西，报 <code>CP/M Error</code>；没有的盘（这里的 C:）也是这个错。</p>

@@ -1,0 +1,49 @@
+<h1>两个模块</h1>
+<p>网站有时想知道两件事：现在是谁在用这台电脑（“用游戏角色登录”），这台电脑在哪（“只卖给附近的人”）。网站自己没法知道，所以由游戏服务器来证明：</p>
+<table class="t">
+<tr><th>模块</th><th>证明什么</th><th>证明里有</th><th>核对的网站</th></tr>
+<tr><td>身份模块</td><td>现在是哪位玩家在操作这台电脑</td><td>玩家的 UUID、名字，电脑的地址</td><td>operator.yr</td></tr>
+<tr><td>定位模块</td><td>这台电脑在哪</td><td>维度、方块坐标，电脑的地址</td><td>location.yr</td></tr>
+</table>
+<p>两个模块都是外设，各插一个外设槽，两种电脑都能装。证明里的地址取自电脑插着的网卡，所以还要插网卡。</p>
+
+<h2>证明怎么来</h2>
+<ol class="list">
+<li>网站给一个一次性的随机数（nonce）。</li>
+<li>电脑上的程序（或浏览器）把“网站域名 随机数”交给模块。</li>
+<li>游戏服务器给正在操作这台电脑的玩家弹一个确认框，写着哪个网站要什么；玩家同意了，服务器签名。</li>
+<li>程序拿到证明（一段文字），交给网站。</li>
+<li>网站核对签名、域名、随机数、时间、来源地址。</li>
+</ol>
+<p>确认框在电脑屏幕之外，网页和程序都点不到，只有坐在电脑前的玩家能点。</p>
+
+<h2>证明的样子</h2>
+<p>位置证明一行一项（身份证明类似，第一行是 <code>youran-operator-proof v1</code>，项目是 uuid、name、address、time、site、nonce、key、signature）：</p>
+<pre class="cmd">youran-location-proof v1
+dimension=0
+x=120
+y=64
+z=-35
+device=fd12:3456:789a::c:4000:1e00
+time=1763200000
+site=shop.yr
+nonce=3q2-7wEXAMPLE
+key=1a2b3c4d5e6f7a8b
+signature=MEUCIQ…</pre>
+<p>签名是服务器用自己的私钥签的（ECDSA P-256），签的是从第一行到 key= 那一行。公钥在 <code>http://location.yr/key</code>（身份证明在 operator.yr）。</p>
+
+<h2>网站怎么用</h2>
+<p>浏览器（家具电脑的浏览器）认得两种特殊的输入框，表单里放一个，值写你发的随机数：</p>
+<pre class="cmd">&lt;input type="x-yr-location" name="loc" value="你发的随机数" /&gt;
+&lt;input type="x-yr-operator" name="who" value="你发的随机数" /&gt;</pre>
+<p>提交表单时浏览器先请玩家确认，再把证明全文放进这个字段。没装模块、玩家不同意时，字段的值是 <code>error:no_locator</code>、<code>error:denied</code> 这样的代号。</p>
+<p>网站收到以后核对：</p>
+<ol class="list">
+<li>签名对（key= 的编号也要对上）；</li>
+<li>site= 是你自己的域名；</li>
+<li>device=（或 address=）是这次请求的来源地址：换一台电脑用不了；</li>
+<li>time= 是最近的（比如 5 分钟以内）；</li>
+<li>nonce= 是你发的、没用过的：用过就作废。</li>
+</ol>
+<p>自己算不了 ECDSA 的网站，把证明 POST 给 <code>http://location.yr/verify</code>（表单字段 <code>proof=</code>，可选 <code>site=</code>、<code>device=</code>），回 <code>ok</code> 或 <code>fail 原因</code>。第 5 条随机数要自己核对。</p>
+<p>电脑上自己写的程序怎么要证明，见下一篇。</p>

@@ -1,0 +1,16 @@
+<h1>条件与循环</h1>
+<h2>IF 与 CASE</h2>
+<p><code>IF 条件 THEN … ELSE …</code> 写在一行里。好几种情况要分开处理时用 <code>CASE … OF</code>：从上往下找第一个成立的 <code>WHEN</code>，都不成立做 <code>OTHERWISE</code>。<code>CASE TRUE OF</code> 再在每个 WHEN 后面写条件，是常用的写法。</p>
+<p><code>INPUT "提示",变量</code> 显示提示和问号，等你输入（这里输入 15）：</p>
+{{code bbc/IF.BAS}}
+{{out bbc/IF.out 运行结果（输入 15）}}
+<h2>FOR、REPEAT、WHILE</h2>
+<table class="t">
+<tr><th>写法</th><th>什么时候用</th></tr>
+<tr><td><code>FOR I%=1 TO 10 STEP 2</code> … <code>NEXT</code></td><td>知道做几遍</td></tr>
+<tr><td><code>REPEAT</code> … <code>UNTIL 条件</code></td><td>先做一遍，条件成立时停（至少做一遍）</td></tr>
+<tr><td><code>WHILE 条件</code> … <code>ENDWHILE</code></td><td>条件成立才做（可能一遍都不做）</td></tr>
+</table>
+{{code bbc/LOOPS.BAS}}
+{{out bbc/LOOPS.out}}
+<p><code>PRINT ;I%</code> 开头的分号让数字不右对齐、紧挨着显示；行尾的分号让下一次 PRINT 接在同一行。</p>

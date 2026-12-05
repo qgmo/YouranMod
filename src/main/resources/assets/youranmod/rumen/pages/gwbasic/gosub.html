@@ -1,0 +1,6 @@
+<h1>子程序</h1>
+<p>同一段事要在好几个地方做时，把它写成子程序：<code>GOSUB 行号</code> 跳过去做，做到 <code>RETURN</code> 回到 GOSUB 的下一句接着做。</p>
+{{code gwbasic/GOSUB.BAS}}
+{{out gwbasic/GOSUB.out}}
+<p>第 40 行的 <code>END</code> 不能少：没有它，循环做完以后会顺着往下走进子程序，遇到 RETURN 时报“RETURN without GOSUB”。</p>
+<p>GW-BASIC 的子程序没有参数，也没有局部变量，用的都是全局的变量（上面的 I）。习惯上把子程序放在程序后面、行号大一些的地方，开头写一行 REM 说明它做什么。</p>

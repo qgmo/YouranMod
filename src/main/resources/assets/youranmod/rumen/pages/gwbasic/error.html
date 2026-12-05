@@ -1,0 +1,22 @@
+<h1>出错处理</h1>
+<p>程序出错（文件不存在、除以零……）时，GW-BASIC 停下来报错，比如 <code>File not found in 20</code>。不想让程序停下，就用 <code>ON ERROR GOTO 行号</code>：出错时跳到那一行，那里能看出错的号码 <code>ERR</code> 和出错的行号 <code>ERL</code>。</p>
+<p>处理完了用 <code>RESUME</code> 回去：</p>
+<table class="t">
+<tr><th>写法</th><th>回到哪</th></tr>
+<tr><td><code>RESUME</code></td><td>出错的那一句，再做一遍</td></tr>
+<tr><td><code>RESUME NEXT</code></td><td>出错的那一句的下一句</td></tr>
+<tr><td><code>RESUME 行号</code></td><td>指定的行</td></tr>
+</table>
+{{code gwbasic/ERROR.BAS}}
+{{out gwbasic/ERROR.out}}
+<p>错误 53 是“File not found”。第 120 行 <code>ON ERROR GOTO 0</code> 把别的错误交还给 GW-BASIC，照常停下报错。</p>
+
+<h2>常见的错误号</h2>
+<table class="t">
+<tr><th>号</th><th>意思</th><th>号</th><th>意思</th></tr>
+<tr><td>2</td><td>Syntax error 语法错</td><td>53</td><td>File not found 没有这个文件</td></tr>
+<tr><td>11</td><td>Division by zero 除以零</td><td>61</td><td>Disk full 盘满了</td></tr>
+<tr><td>13</td><td>Type mismatch 类型不对</td><td>62</td><td>Input past end 读过了文件尾</td></tr>
+<tr><td>52</td><td>Bad file number 文件编号不对</td><td>71</td><td>Disk not ready 盘没准备好</td></tr>
+</table>
+<p>联网时会用到这一篇：GW-BASIC 关一个设备时会报 61，要用 RESUME 接住，见 <a href="/net/gwclient">GW-BASIC 取网页</a>。</p>

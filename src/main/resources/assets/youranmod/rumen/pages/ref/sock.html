@@ -1,0 +1,41 @@
+<h1>SOCK.SYS</h1>
+<p>装法：FDCONFIG.SYS 里写 <code>DEVICE=B:\SOCK.SYS [/N:n]</code>，n 是连接数（1～8，默认 4，写错了报一行、用 4）。SOCK.SYS 只用 INT F8h（F9h），不碰端口、不用 IRQ 3。</p>
+<h2>设备</h2>
+<table class="t">
+<tr><th>设备</th><th>用途</th></tr>
+<tr><td><code>TCPn</code></td><td>连接 n 的数据。读收到的，写要发的；IOCTL 4403h 写控制串、4402h 读状态串</td></tr>
+<tr><td><code>TCPnCTL</code></td><td>连接 n 的控制。写一行控制串（CR、LF 或 0 结束，满 80 字节或关文件时也执行）；每打开一次读到一行状态（加 CR LF），之后是文件尾</td></tr>
+</table>
+<h2>控制串</h2>
+<p>不分大小写。</p>
+<table class="t">
+<tr><th>控制串</th><th>作用</th></tr>
+<tr><td><code>LISTEN 端口</code></td><td>先放掉这个设备原来的连接或监听，在这个口上等一位访客（排队 1）。来了访客，设备就变成那个连接，不再听</td></tr>
+<tr><td><code>CONNECT 名字或地址 端口</code></td><td>先放掉原来的；查名字（最多等几秒，等的时候电脑歇着），再连（不等握手完）</td></tr>
+<tr><td><code>CLOSE</code></td><td>发完攒着的，发 FIN；之后状态 CLOSED</td></tr>
+<tr><td><code>ABORT</code></td><td>发 RST；之后状态 CLOSED</td></tr>
+<tr><td><code>TLS CLIENT 名字</code></td><td>CONNECT 以后写：在这个连接上当 TLS 客户端，名字用来核对证书</td></tr>
+<tr><td><code>TLS SERVER</code></td><td>LISTEN 以后写：下一位访客走 TLS，用加密卡里的证书</td></tr>
+</table>
+<p>写错的控制串（不认得的词、端口不是 1～65535、多了东西）：控制设备上的状态变成 <code>ERROR 13</code>，直到下一条命令；IOCTL 写的，那次调用报错，状态不变。</p>
+<h2>状态</h2>
+<table class="t">
+<tr><th>状态</th><th>意思</th></tr>
+<tr><td>IDLE</td><td>开机以来这个设备没用过</td></tr>
+<tr><td>LISTEN</td><td>在听</td></tr>
+<tr><td>CONNECTING</td><td>在连（读状态时等它连上或失败）</td></tr>
+<tr><td>HANDSHAKE</td><td>TLS 握手中（读状态时等它做完）</td></tr>
+<tr><td>OPEN</td><td>连上了</td></tr>
+<tr><td>PEERCLOSED</td><td>对方关了，收到的还能读完，还能发</td></tr>
+<tr><td>CLOSED</td><td>CLOSE、ABORT 了，或者连接正常结束了</td></tr>
+<tr><td>ERROR n</td><td>出错，n 见<a href="/ref/errors">错误码</a></td></tr>
+</table>
+<h2>读与写</h2>
+<ul class="list">
+<li>读：有多少给多少，不超过 DOS 要的；没有数据而在连着、在听、在连时等（INT F8h AH=0F，每次最多 1 秒；Ctrl+Break 能出来）；对方关了并读完、或没有连接时是文件尾。</li>
+<li>熟模式（DOS 默认）：一段数据读完、暂时没有了时给 0 字节，让 DOS 结束这一次读；收到的 03h、13h、1Ah 换成 00h。</li>
+<li>生模式（INT 21h AX=4401h，DL 的第 5 位置 1）：一次读到全部能读的，不换字节。</li>
+<li>写：一次一个字节的攒着，遇到 LF、满 128 字节、关文件、这个连接有别的请求时发出；一次多个字节的直接发。发送缓冲满了就等。在听、在连时等连上；没有连接时报“未就绪”（GW-BASIC 是错误 71）。</li>
+</ul>
+<h2>IOCTL</h2>
+<p>能做 DOS 调用的程序（汇编、C）对 TCPn 的句柄：INT 21h AX=4403h 写控制串（DS:DX 文字，CX 长度，不用加回车），AX=4402h 读状态串（不带 CR LF）。GW-BASIC 没有 IOCTL，所以用 TCPnCTL。</p>

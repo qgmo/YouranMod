@@ -1,0 +1,18 @@
+<h1>包驱动 INT 60h</h1>
+<p>想自己写 TCP/IP（比如移植一个现成的网络程序）时，用网卡 ROM 里的包驱动：照 PC/TCP Packet Driver Specification 1.11，在 INT 60h，类别 6（SLIP：没有链路层的头，一个包就是一个 IPv6 包），类型 5952h。程序在 60h～80h 的向量里找：向量指向的地址往后 3 字节是 <code>PKT DRVR</code>。</p>
+<table class="t">
+<tr><th>AH</th><th>功能</th><th>说明</th></tr>
+<tr><td>1</td><td>driver_info</td><td>版本 1、类别 6、类型 5952h、编号 0、名字 YRNET、基本功能</td></tr>
+<tr><td>2</td><td>access_type</td><td>类别 6，类型 0FFFFh 或 5952h，编号 0，类型长度 0（全部的包），ES:DI 接收程序；AX 回句柄</td></tr>
+<tr><td>3</td><td>release_type</td><td>BX 句柄</td></tr>
+<tr><td>4</td><td>send_pkt</td><td>DS:SI 包，CX 长度（40～1280）</td></tr>
+<tr><td>5</td><td>terminate</td><td>同 release_type（驱动在 ROM 里，不会去掉）</td></tr>
+<tr><td>6</td><td>get_address</td><td>BX 句柄，ES:DI 缓冲，CX 大小（≥ 16）：这台电脑的 IPv6 地址，CX = 16</td></tr>
+<tr><td>7</td><td>reset_interface</td><td>丢掉排着的包</td></tr>
+<tr><td>10</td><td>get_parameters</td><td>ES:DI 指向参数表：版本 1.11，MTU 1280，地址长度 16</td></tr>
+</table>
+<p>出错时 CF = 1，DH 是错误码：1 句柄不对、2 没有这个类别、3 没有这个类型、4 没有这个编号、5 类型不对、9 缓冲放不下、10 类型已被占用、11 命令不认得、12 发不了。</p>
+<h2>收包</h2>
+<p>收到包时卡发 IRQ 3（INT 0Bh，卡的 ROM 开机时装好），驱动照规范远调用接收程序两次：第一次 AX = 0、BX 句柄、CX 长度，接收程序在 ES:DI 返回一个缓冲（0:0 是不要这个包）；驱动把包抄进去，第二次 AX = 1、DS:SI 指向那个缓冲。接收程序要保持 DS、SS、SP 和标志，被调用时中断是关着的。卡上最多排 8 个包，再多的丢掉。</p>
+<h2>原始模式</h2>
+<p>同一时间只有一个句柄。程序拿着句柄时，卡自带的协议让开：所有的包都交给程序，INT F8h 的套接字、查名字、ping 都报错误 15（原始模式中）；release_type 以后恢复。不要两个都用：同一个地址上两套协议会互相回对方的包。</p>

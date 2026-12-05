@@ -1,0 +1,3 @@
+A:\>B:CERTREQ /K:KEY.PEM /I:CHAIN.PEM
+Key B (from the disk) is in the card until power off.
+Key B and its certificate are in the card again (until power off).

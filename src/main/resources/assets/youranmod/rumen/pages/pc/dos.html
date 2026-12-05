@@ -1,0 +1,29 @@
+<h1>常用 DOS 命令</h1>
+<p>DOS 的命令不分大小写，命令和参数之间用空格隔开。文件名最多 8 个字符，加一个点和最多 3 个字符的扩展名，比如 <code>LIST.TXT</code>。</p>
+
+<h2>DIR：看文件</h2>
+<p><code>DIR</code> 列出当前目录的文件。可以带通配符：<code>*</code> 代表任意一串字，<code>?</code> 代表一个字。<code>DIR *.TXT</code> 只列扩展名是 TXT 的文件。</p>
+
+<h2>ECHO 与 &gt;：写一个文本文件</h2>
+<p><code>ECHO 文字</code> 把文字显示出来。在命令后面加 <code>&gt; 文件名</code>，输出就写进文件（原来的内容没了）；用 <code>&gt;&gt;</code> 是接在文件后面。</p>
+
+<h2>TYPE、COPY、REN、DEL</h2>
+<table class="t">
+<tr><th>命令</th><th>作用</th><th>例子</th></tr>
+<tr><td>TYPE</td><td>显示文本文件的内容</td><td><code>TYPE LIST.TXT</code></td></tr>
+<tr><td>COPY</td><td>复制文件</td><td><code>COPY LIST.TXT OLD.TXT</code></td></tr>
+<tr><td>REN</td><td>改文件名</td><td><code>REN OLD.TXT BACKUP.TXT</code></td></tr>
+<tr><td>DEL</td><td>删文件（ERASE 也行）</td><td><code>DEL BACKUP.TXT</code></td></tr>
+<tr><td>CLS</td><td>清屏</td><td><code>CLS</code></td></tr>
+<tr><td>VER</td><td>显示 DOS 的版本</td><td><code>VER</code></td></tr>
+</table>
+
+<h2>实例</h2>
+<p>下面一口气用上这几条命令：写一个两行的文件，看一看，复制一份，改名，再删掉。</p>
+{{screen pc/files.out}}
+<p>注意 <code>DIR</code> 最后一行的剩余空间：删掉 BACKUP.TXT 以后多了 1024 字节。盘上的空间按“簇”分，一个簇 1024 字节，再小的文件也占一个簇。</p>
+
+<div class="tip">DEL 不问就删，删了找不回来。删之前先用 DIR 看清楚通配符匹配到了哪些文件。</div>
+
+<h2>开机时读的两个文件</h2>
+<p>FDCONFIG.SYS 是开机时 DOS 读的设置（要装的驱动程序也写在这里），AUTOEXEC.BAT 是开机后自动执行的一串命令。两个都是普通的文本文件，可以用 TYPE 看、用 EDIT 改。改了 FDCONFIG.SYS 要重新启动才生效。</p>

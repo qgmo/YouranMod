@@ -1,0 +1,13 @@
+<h1>内置汇编器</h1>
+<p>BBC BASIC 自带 Z80 汇编器：在程序里写 <code>[</code> 和 <code>]</code>，中间就是汇编语句，运行到这里时汇编成机器码放进内存。机器码比 BASIC 快得多，嫌 BASIC 慢的地方可以换成它。</p>
+<ul class="list">
+<li>机器码放在哪里：先 <code>DIM code% 40</code> 留出一块内存，再让 <code>P%</code> 指向它，汇编器从 P% 处开始放。</li>
+<li><code>.loop</code> 这样以点开头的是标号。</li>
+<li>标号可能在后面才定义，所以要汇编两遍：<code>FOR pass%=0 TO 2 STEP 2</code>，<code>[OPT pass%</code>。OPT 0 不报错，OPT 2 报错；加 1（OPT 1、3）还会列出汇编清单。</li>
+<li><code>CALL 地址</code> 运行机器码，机器码用 <code>RET</code> 回到 BASIC。</li>
+</ul>
+<p>下面的机器码调用系统的功能 2（<code>CALL 5</code>，C=2，E=要显示的字符）显示 10 个星号：</p>
+{{code bbc/ASM.BAS}}
+{{out bbc/ASM.out}}
+<p>CALL 进机器码时，A%、B%、C%、D%、E%、H%、L% 的值放进同名的寄存器，可以用它们给机器码传参数。系统功能（BDOS）还能读键、读写文件，用法同 CP/M 2.2。</p>
+<p>机器码写错了会让电脑死机，按 Esc 也停不下来时按终端上的“复位”，见<a href="/z80/monitor">中断键与监控程序</a>。</p>

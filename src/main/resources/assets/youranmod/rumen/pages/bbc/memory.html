@@ -1,0 +1,23 @@
+<h1>内存、端口与时间</h1>
+<h2>间接运算符：? ! $</h2>
+<p>BBC BASIC 没有 PEEK 和 POKE，用三个间接运算符直接读写内存：</p>
+<table class="t">
+<tr><th>写法</th><th>意思</th></tr>
+<tr><td><code>?A%</code></td><td>地址 A% 处的一个字节；<code>A%?3</code> 是 A%+3 处的字节</td></tr>
+<tr><td><code>!A%</code></td><td>地址 A% 起的 4 个字节（低位在前）</td></tr>
+<tr><td><code>$A%</code></td><td>地址 A% 起的字符串，以 CR（13）结尾</td></tr>
+</table>
+<p>放在等号左边是写，右边是读。<code>DIM B% 16</code> 留出 17 个字节的一块内存，B% 是它的地址。数字前面加 <code>&amp;</code> 是十六进制，PRINT 时前面加 <code>~</code> 按十六进制显示。</p>
+{{code bbc/MEMORY.BAS}}
+{{out bbc/MEMORY.out}}
+
+<h2>端口：GET 与 PUT</h2>
+<p>Z80 的 I/O 端口用 <code>GET(端口)</code> 读、<code>PUT 端口,值</code> 写。普通电脑的扩展卡在 70h～7Fh，网卡、加密卡、两个模块也是端口，见<a href="/ref/z80">普通电脑的端口</a>。下面读两个口，再写 75h 口（显示模式）把汉字显示关掉又打开：</p>
+{{code bbc/PORTS.BAS}}
+{{out bbc/PORTS.out}}
+<p>汉字显示关着时，屏幕上的汉字字节画成图形字符；重新打开后整屏又显示成汉字，所以运行完看到的还是汉字。联网程序就是一个字节一个字节地用 GET、PUT 跟网卡说话（见<a href="/net/netbbc">普通电脑与 NET.BBC</a>）。</p>
+
+<h2>时间与按键</h2>
+<p><code>TIME</code> 是开机以来的时间，单位是百分之一秒，可以赋值清零。<code>INKEY(n)</code> 最多等 n 个百分之一秒的按键，没按返回 -1；<code>GET</code> 一直等到按键。</p>
+{{code bbc/TIME.BAS}}
+{{out bbc/TIME.out 运行结果（马上按了 y）}}

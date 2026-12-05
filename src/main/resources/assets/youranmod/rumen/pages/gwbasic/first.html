@@ -1,0 +1,18 @@
+<h1>第一个程序</h1>
+<p>PRINT 把东西显示在屏幕上。引号里的是字，原样显示；没有引号的是要算的式子，显示算出来的值。</p>
+{{code gwbasic/HELLO.BAS}}
+{{out gwbasic/HELLO.out}}
+<p>存成 HELLO.BAS 以后，在 DOS 下打 <code>GWBASIC HELLO.BAS</code> 就能运行。</p>
+
+<h2>分号与逗号</h2>
+<p>PRINT 后面可以接好几项：</p>
+<ul class="list">
+<li>用分号 <code>;</code> 隔开：紧挨着显示。数字前面留一格放正负号，后面跟一个空格，所以 <code>"1 + 2 ="; 1 + 2</code> 显示成 <code>1 + 2 = 3</code>。</li>
+<li>用逗号 <code>,</code> 隔开：跳到下一个 14 格宽的栏，适合排表。</li>
+<li>行尾加分号：下一次 PRINT 接着这一行显示，不换行。</li>
+<li>只写 <code>PRINT</code>：空一行。</li>
+</ul>
+
+<h2>END 与 REM</h2>
+<p><code>END</code> 让程序停下。程序跑到最后一行也会停，所以 END 可以不写；但程序后面还有子程序时必须写（见<a href="/gwbasic/gosub">子程序</a>）。</p>
+<p><code>REM</code> 后面是注释，不执行。也可以用一个单引号 <code>'</code> 代替 REM。</p>

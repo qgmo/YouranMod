@@ -1,0 +1,7 @@
+<h1>数组与 DATA</h1>
+<p>数组是一排同类型的变量，用下标区分：<code>DIM T(6)</code> 建一个数组，下标从 0 到 6，共 7 个。下标不超过 10 的数组可以不 DIM 直接用。</p>
+<p>程序里的一串固定数据可以写在 <code>DATA</code> 行里，用 <code>READ</code> 一个一个读出来。DATA 行放在程序的哪里都行，READ 按顺序读。</p>
+{{code gwbasic/ARRAY.BAS}}
+{{out gwbasic/ARRAY.out}}
+<p>一周七天的气温放进数组，求最高和平均。<code>RESTORE</code> 让下一次 READ 从头读起。</p>
+<p>二维数组：<code>DIM B(3, 4)</code>，用 <code>B(I, J)</code> 访问。</p>

@@ -1,0 +1,24 @@
+<h1>目录与 EDIT</h1>
+<p>文件多了可以分目录放。目录里还能再建目录。</p>
+
+<h2>MD、CD、RD</h2>
+<table class="t">
+<tr><th>命令</th><th>作用</th></tr>
+<tr><td><code>MD 名字</code></td><td>建目录</td></tr>
+<tr><td><code>CD 名字</code></td><td>进到这个目录；<code>CD ..</code> 回上一层，<code>CD \</code> 回根目录</td></tr>
+<tr><td><code>RD 名字</code></td><td>删目录（目录要是空的）</td></tr>
+</table>
+<p>提示符会跟着变，显示现在在哪个目录。路径用反斜杠隔开，比如 <code>GAMES\HI.TXT</code> 是 GAMES 目录里的 HI.TXT。</p>
+{{screen pc/dirs.out}}
+<p>每个目录里都有 <code>.</code> 和 <code>..</code> 两项：<code>.</code> 是这个目录自己，<code>..</code> 是上一层。</p>
+
+<h2>换盘</h2>
+<p>打盘符加冒号（比如 <code>B:</code>）就换到那个盘，提示符变成 <code>B:\&gt;</code>。见下一篇<a href="/pc/floppy">软驱与工具盘</a>。</p>
+
+<h2>EDIT：全屏编辑器</h2>
+<p>写长一点的文件、改程序，用 <code>EDIT 文件名</code>。它是全屏的编辑器：方向键移动，直接打字。</p>
+<ul class="list">
+<li>Alt+F 打开 File 菜单，再按 S 存盘（Save）；退出（Exit）也在这个菜单里。</li>
+<li>F1 是帮助，里面列着全部的按键。</li>
+</ul>
+<p>GW-BASIC 的程序也可以先用 EDIT 写好，存成 <code>.BAS</code> 文件再运行，见 <a href="/gwbasic/">GW-BASIC 简介</a>。</p>

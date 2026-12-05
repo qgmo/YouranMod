@@ -1,0 +1,17 @@
+<h1>过程、函数与数组</h1>
+<p>BBC BASIC 可以自己定义带参数的过程和函数，比 GOSUB 好用得多：</p>
+<ul class="list">
+<li><code>DEF PROC_名字(参数)</code> … <code>ENDPROC</code>：过程，用 <code>PROC_名字(值)</code> 调用。</li>
+<li><code>DEF FN_名字(参数)</code> … <code>=值</code>：函数，用 <code>FN_名字(值)</code> 得到它的值。以 <code>=</code> 开头的一行就是返回。</li>
+<li>参数在过程、函数里是局部的；<code>LOCAL</code> 再声明几个局部变量，不会碰到外面同名的变量。</li>
+<li>定义要放在主程序的 <code>END</code> 后面，免得程序顺着走进去。</li>
+</ul>
+{{code bbc/PROC.BAS}}
+{{out bbc/PROC.out}}
+<p><code>FN_fact</code> 调用了自己（递归）：每一层的 N% 各是各的。</p>
+
+<h2>数组与 DATA</h2>
+<p><code>DIM T%(6)</code> 建一个整数数组，下标 0～6。<code>READ</code> 按顺序读 <code>DATA</code> 行里的数据，<code>RESTORE</code> 从头再读。</p>
+{{code bbc/ARRAY.BAS}}
+{{out bbc/ARRAY.out}}
+<p>和 GW-BASIC 的同一个例子比一比：BBC BASIC 的小数显示到 9 位有效数字。</p>

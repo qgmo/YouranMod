@@ -1,0 +1,37 @@
+<h1>SOCK.SYS</h1>
+<p>SOCK.SYS 是网络工具盘上的 DOS 驱动程序：它把每个 TCP 连接做成两个 DOS 设备，程序像读写文件一样用它们。GW-BASIC 能用、DOS 命令也能直接用。</p>
+<table class="t">
+<tr><th>设备</th><th>用途</th></tr>
+<tr><td><code>TCP0</code>～<code>TCP3</code></td><td>连接的数据：读是收到的，写是要发的</td></tr>
+<tr><td><code>TCP0CTL</code>～<code>TCP3CTL</code></td><td>连接的控制：写一行命令；每打开一次读到一行状态</td></tr>
+</table>
+
+<h2>装上 SOCK.SYS</h2>
+<p>在 A:\FDCONFIG.SYS 后面加一行 <code>DEVICE=B:\SOCK.SYS</code>，网络工具盘插在 B:，然后复位重新启动：</p>
+{{screen net/install.out}}
+<p>开机时 SOCK.SYS 报一行它建了哪些设备：</p>
+{{screen net/boot.out 开机画面的最后几行}}
+<p>想要更多连接写 <code>DEVICE=B:\SOCK.SYS /N:8</code>（1～8，默认 4）。也可以把 SOCK.SYS 拷到 A: 上，写 <code>DEVICE=SOCK.SYS</code>，以后不插网络工具盘也能装。没插网卡也装得上，状态一律是 <code>ERROR 17</code>。</p>
+
+<h2>命令与状态</h2>
+<table class="t">
+<tr><th>写到 TCPnCTL 的命令</th><th>作用</th></tr>
+<tr><td><code>LISTEN 端口</code></td><td>在这个口上等一个访客</td></tr>
+<tr><td><code>CONNECT 名字或地址 端口</code></td><td>连过去（先查名字，可能要等几秒）</td></tr>
+<tr><td><code>CLOSE</code></td><td>把没发完的发出去，然后关</td></tr>
+<tr><td><code>ABORT</code></td><td>直接断掉</td></tr>
+</table>
+<p>状态是 <code>IDLE</code>（还没用过）、<code>LISTEN</code>、<code>CONNECTING</code>、<code>OPEN</code>（连上了）、<code>PEERCLOSED</code>（对方关了，收到的还能读完）、<code>CLOSED</code>、<code>ERROR n</code>（n 的意思见<a href="/ref/errors">错误码</a>）。读状态时如果正在连，会等到有结果。</p>
+
+<h2>在 DOS 下试一试</h2>
+<p>不写程序，用 ECHO 和 TYPE 就能向 test.yr 要一页的首部（HEAD 请求只回首部，不回正文）：</p>
+{{screen net/sockdos.out}}
+<p>一步一步看：CONNECT 以后状态是 OPEN；ECHO 写到 TCP0 的每一行都马上发出去，<code>ECHO.</code> 是一个空行，HTTP 的请求以空行结束；<code>TYPE TCP0</code> 一直读到对方关了连接；最后 CLOSE。<code>Date</code> 一行是网站当时的时间。</p>
+
+<h2>读写的规矩</h2>
+<ul class="list">
+<li>读 TCPn：有多少给多少；没有数据、还连着的时候等（电脑歇着，Ctrl+Break 能停）；对方关了并且读完了就是文件尾。</li>
+<li>写 TCPn：一个字节一个字节写的（DOS 命令、GW-BASIC 都是）攒到一行结束、满 128 字节或关文件时发出去。</li>
+<li>一个设备同一时间是一个连接。LISTEN 的设备来了访客就变成那个连接，不再听；服务完要再 LISTEN。几个设备 LISTEN 同一个口，就能同时接几个访客。</li>
+<li>为了不让访客发一个 Ctrl+C 就停掉你的程序，收到的 03h、13h、1Ah 三个字节会换成 00h。要原样的二进制数据，用 DOS 的生模式（见<a href="/ref/sock">SOCK.SYS 参考</a>）。</li>
+</ul>

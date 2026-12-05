@@ -1,0 +1,14 @@
+<h1>字符串</h1>
+<p>字符串用双引号括起来，两个双引号 <code>""</code> 表示一个双引号字符。用 <code>+</code> 连接。</p>
+<table class="t">
+<tr><th>函数</th><th>结果</th></tr>
+<tr><td><code>LEN(A$)</code></td><td>长度</td></tr>
+<tr><td><code>LEFT$(A$,n)</code>、<code>RIGHT$(A$,n)</code>、<code>MID$(A$,i,n)</code></td><td>取左边、右边、中间的一段（第一个字符是 1）</td></tr>
+<tr><td><code>INSTR(A$,B$)</code></td><td>找 B$ 在 A$ 里的位置，没有是 0</td></tr>
+<tr><td><code>ASC(A$)</code>、<code>CHR$(n)</code></td><td>字符的编码；编码对应的字符（只有一个参数时可以不写括号：<code>CHR$66</code>）</td></tr>
+<tr><td><code>VAL(A$)</code>、<code>STR$(n)</code></td><td>字符串变数字；数字变字符串（不带前面的空格）</td></tr>
+<tr><td><code>STRING$(n,A$)</code></td><td>A$ 重复 n 次</td></tr>
+</table>
+{{code bbc/STRINGS.BAS}}
+{{out bbc/STRINGS.out}}
+<p>汉字在字符串里占两个字节：<code>LEN("中文")</code> 是 4。</p>

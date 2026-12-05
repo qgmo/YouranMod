@@ -1,0 +1,41 @@
+<h1>普通电脑与 NET.BBC</h1>
+<p>普通电脑插上网卡以后多一块只读的盘（只装网卡时是 B:），这块盘在网卡的芯片上，拔卡就没了，里面是三个 BBC BASIC 程序：</p>
+<table class="t">
+<tr><th>文件</th><th>是什么</th></tr>
+<tr><td><code>NET.BBC</code></td><td>函数库：开连接、收发、关，还有加密卡的函数</td></tr>
+<tr><td><code>HTTPD.BBC</code></td><td>示例网页服务器，<code>CHAIN "B:HTTPD"</code> 运行（见<a href="/net/bbcserver">下一篇</a>）</td></tr>
+<tr><td><code>CERT.BBC</code></td><td>向 ca.yr 申请证书（见<a href="/tls/cert">申请证书</a>）</td></tr>
+</table>
+<p>这三个程序为了放进芯片，一行注释都没有，说明都在这个网站上。</p>
+
+<h2>把 NET.BBC 接到程序后面</h2>
+<p>这一版 BBC BASIC 没有 <code>INSTALL</code>（打了会报 Syntax error），所以库是“接在程序后面”用的。用 NET.BBC 的程序开头一定是这三行：</p>
+<pre class="cmd">10 D%=65:ON ERROR D%+=1:IF D%&gt;80 THEN PRINT "No NET.BBC":END
+20 IF $(TOP-10)&lt;&gt;" YRNET1" THEN OSCLI "LOAD "+CHR$D%+":NET.BBC "+STR$~(TOP-3)
+25 ON ERROR OFF:LOMEM=TOP</pre>
+<ul class="list">
+<li>D% 从 65（字母 A）起，从 A: 盘开始找 NET.BBC：找不到就出错，ON ERROR 让 D% 加一再试 B:、C:……，过了 P: 还没有就说“No NET.BBC”。</li>
+<li><code>*LOAD</code> 把 NET.BBC 读到程序的末尾（TOP-3），库就成了程序的一部分。库的最后一行是 <code>REM YRNET1</code>：已经接上了就不再接一遍（再 RUN 也没事）。</li>
+<li><code>LOMEM=TOP</code> 把变量挪到库的后面，免得变量盖住库。</li>
+<li>库从 30000 行开始，你自己的程序行号要小于 30000，主程序以 <code>END</code> 结束。</li>
+</ul>
+<p>你改过的 NET.BBC 存到 A: 上，就会先用 A: 上的那份。</p>
+
+<h2>常用的函数</h2>
+<table class="t">
+<tr><th>函数</th><th>作用</th></tr>
+<tr><td><code>S%=FN_connect(名字$,端口)</code></td><td>查名字、连上为止，返回套接字号；失败返回负数（-16 是查不到名字）</td></tr>
+<tr><td><code>PROC_send(S%,A$)</code></td><td>发一串，发完为止</td></tr>
+<tr><td><code>A$=FN_recv$(S%)</code></td><td>取收到的，最多 255 字节；没有时是空字符串</td></tr>
+<tr><td><code>FN_state(S%)</code></td><td>连接的状态：3 是连着，4 是对方关了</td></tr>
+<tr><td><code>PROC_close(S%)</code></td><td>关</td></tr>
+<tr><td><code>L%=FN_listen(端口)</code>、<code>S%=FN_accept(L%)</code></td><td>开服务器用，见<a href="/net/bbcserver">下一篇</a></td></tr>
+</table>
+<p>全部的函数见 <a href="/ref/netbbc">NET.BBC 参考</a>。</p>
+
+<h2>实例：向 test.yr 要首页的首部</h2>
+{{code net/BBCHEAD.BAS}}
+{{out net/BBCHEAD.out}}
+<p>收的循环（70～90 行）：一直取，直到取不到东西并且连接不再是“连着”（对方发完关了）。每次取到的一段直接 PRINT，行尾的分号不让它多换行，网页里的回车换行照原样显示。</p>
+<p>A: 盘上一个文件都没多：库是从网卡的盘上读进内存的。</p>
+<div class="tip">BBC BASIC 一个字节一个字节地读写端口，每秒几百字节到一两 KB。取个首部、开个小网页没问题，大文件就慢了。嫌慢可以用<a href="/bbc/asm">内置汇编器</a>写块读写（Z80 的 INIR、OTIR）。</div>

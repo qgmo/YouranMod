@@ -1,0 +1,4 @@
+Byte: 65 as text: AB
+Word: &12345678  first byte: &78
+String: HELLO, byte 1 is E
+Free memory: 28700 bytes

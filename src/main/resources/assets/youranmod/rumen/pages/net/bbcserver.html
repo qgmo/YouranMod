@@ -1,0 +1,20 @@
+<h1>普通电脑上的网页服务器</h1>
+<p>服务器用 <code>FN_listen(端口)</code> 开一个在听的套接字，再一遍遍地 <code>FN_accept</code>：有访客时返回一个新的套接字（大于 0），没有时返回 0。</p>
+{{code net/BBCSERVE.BAS}}
+<p>访客收到的：</p>
+{{out net/BBCSERVE-page.out 访客收到的（第二位访客）}}
+{{out net/BBCSERVE.out 服务器的屏幕}}
+<ul class="list">
+<li>120～130 行读请求：把收到的接到 R$ 后面、只留最后 4 个字符，等到出现“回车换行回车换行”（请求结束的空行）。</li>
+<li>回一页以后 PROC_close 关掉这个访客的连接，回到循环里等下一位。</li>
+<li>主循环里 <code>INKEY(0)</code> 看一眼有没有按键，有就停。</li>
+</ul>
+
+<h2>驱动盘上的 HTTPD.BBC</h2>
+<p>网卡的盘上有一个现成的：<code>CHAIN "B:HTTPD"</code>。它每来一位访客显示一行（第几位、请求的第一行），按任意键停下：</p>
+{{screen net/HTTPD-bbc.out}}
+{{out net/HTTPD-page.out 访客收到的}}
+<p>HTTPD.BBC 不是一遍遍地 FN_accept，而是读网卡的事件口 66h：</p>
+<pre class="cmd">50 REPEAT E%=GET(&amp;66):PUT &amp;66,E%:IF E% AND 2 THEN PROC_acc
+60 UNTIL INKEY(0)&gt;0</pre>
+<p>事件口的第 1 位表示“有新连接”，读到以后写回去把它清掉。没有事件时电脑会歇着，不白白占着处理器。想改它的页面，<code>LOAD "B:HTTPD"</code>，改好 <code>SAVE "HTTPD"</code> 存到 A: 上，再 <code>CHAIN "HTTPD"</code>。</p>

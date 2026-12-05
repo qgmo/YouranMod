@@ -1,0 +1,33 @@
+<h1>INT F8h 网卡</h1>
+<p>个人电脑的网卡在开机时装好软中断 F8h。先确认有没有网卡：中断向量 F8h 指向的地址往后 3 个字节起是 <code>YRNET</code> 五个字。</p>
+<h2>调用约定</h2>
+<ul class="list">
+<li>AH = 功能号，BX = 套接字号（或查询号）。</li>
+<li>返回 CF = 0 成功；CF = 1 失败，AX = 错误码（见<a href="/ref/errors">错误码</a>）。没写的寄存器不变。</li>
+<li>缓冲区：DS:SI 进，ES:DI 出。经过它们搬的每个字节另算 40 个处理器周期（4.77 MHz 下最快约 120 KB/s）。</li>
+<li>套接字号 1～16，整块卡一份，TCP 和 UDP 合用。</li>
+</ul>
+<h2>功能</h2>
+<table class="t">
+<tr><th>AH</th><th>功能</th><th>进</th><th>出</th></tr>
+<tr><td>00</td><td>卡的信息</td><td>ES:DI 64 字节</td><td>见<a href="/ref/nic">网卡的信息</a></td></tr>
+<tr><td>01</td><td>查名字（AAAA）</td><td>DS:SI 名字，0 结尾；IPv6 地址（可带方括号）马上有结果</td><td>AX 查询号（1～4）</td></tr>
+<tr><td>02</td><td>取查询结果</td><td>BX 查询号，ES:DI 16 字节</td><td>AL 0 还在查、1 有（ES:DI 是地址）、2 没有；1、2 之后查询号就释放了</td></tr>
+<tr><td>08</td><td>ping</td><td>DS:SI 地址 16 字节，CX 序号</td><td>—</td></tr>
+<tr><td>09</td><td>取 ping 回音</td><td>—</td><td>AL 0 没有、1 有：CX 序号，DX 往返（滴答）</td></tr>
+<tr><td>0F</td><td>等事件</td><td>CX 最多等几个滴答（0 不等），DX 关心的事件（0 = 全部）</td><td>AX 发生了的事件（随之清掉）；到时间返回 0。等的时候电脑歇着</td></tr>
+<tr><td>10</td><td>开 TCP 套接字</td><td>—</td><td>AX 套接字号</td></tr>
+<tr><td>11</td><td>监听</td><td>BX，DX 端口，CX 排队数（1～8）</td><td>—</td></tr>
+<tr><td>12</td><td>接受</td><td>BX 监听的套接字</td><td>AX 新套接字；没有时 CF = 1、AX = 5</td></tr>
+<tr><td>13</td><td>连接</td><td>BX（新开的），DS:SI 地址 16 字节，DX 端口</td><td>不等，用 18 看状态</td></tr>
+<tr><td>14</td><td>发</td><td>BX，DS:SI，CX 字节数</td><td>AX 收下了多少（缓冲满时可能少于 CX，0 也不算错）</td></tr>
+<tr><td>15</td><td>收</td><td>BX，ES:DI，CX 最多多少（最多 16384）</td><td>AX 收到多少；0 并且状态是 4 或 0 表示收完了</td></tr>
+<tr><td>16</td><td>关（FIN）</td><td>BX</td><td>关完以后卡自己释放套接字，这之间还能收</td></tr>
+<tr><td>17</td><td>断（RST）</td><td>BX</td><td>马上释放</td></tr>
+<tr><td>18</td><td>状态</td><td>BX</td><td>AL 状态，AH 为什么断了，CX 可读字节数，DX 还能发多少；UDP：AL 6，CX 下一个包的长度，DX 排着几个包</td></tr>
+<tr><td>20</td><td>开 UDP 套接字</td><td>—</td><td>AX 套接字号（UDP 最多 4 个）</td></tr>
+<tr><td>21</td><td>UDP 绑端口</td><td>BX，DX 端口（0 = 随便一个）</td><td>AX 绑上的端口</td></tr>
+<tr><td>22</td><td>UDP 发到</td><td>BX，DS:SI 地址 16 字节 + 端口 2 字节（高位在前）+ 内容，CX 内容的字节数（≤ 1232）</td><td>—</td></tr>
+<tr><td>23</td><td>UDP 收</td><td>BX，ES:DI，CX 内容最多多少</td><td>ES:DI 地址、端口、内容；AX 内容的字节数；没有时 CF = 1、AX = 5</td></tr>
+</table>
+<p>滴答是 1/18.2 秒。连接失败（被拒、超时）以后这个套接字不能再连，关掉重开一个。</p>

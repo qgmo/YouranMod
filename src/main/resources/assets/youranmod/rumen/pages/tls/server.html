@@ -1,0 +1,16 @@
+<h1>HTTPS 网站</h1>
+<p>卡里有了私钥和证书（见<a href="/tls/cert">申请证书</a>），网页服务器在 443 口听，每来一位访客就在卡上开一个服务器会话，其余照常。</p>
+
+<h2>个人电脑：HTTPD.BAS 改一行</h2>
+<p>网络工具盘上的 HTTPD.BAS 第 40 行原来是 <code>PORT = 80: TLS = 0</code>。把它 LOAD 进 GW-BASIC，第 40 行改成：</p>
+{{code tls/LINE40.BAS 第 40 行改成}}
+<p>它在 <code>LISTEN 443</code> 以后写 <code>TLS SERVER</code>，下一位访客就走 HTTPS。运行（SAVE 到 A: 上再运行也行），浏览器打开 <code>https://mypc.yr/</code>：</p>
+{{out tls/httpsd.out 服务器的屏幕}}
+<p>访客看到的页面和 HTTP 时一样。自己写的服务器也一样：SOCK.SYS 里 <code>LISTEN 443</code> 以后写一行 <code>TLS SERVER</code>，之后照常读写。卡里没有证书时状态是 <code>ERROR 34</code>。</p>
+
+<h2>普通电脑：FN_tls_serve</h2>
+<p>NET.BBC 的 <code>FN_tls_serve</code> 开一个服务器会话（用卡里现在的私钥和证书），之后同客户端：pump、取明文、发明文、close。</p>
+{{code tls/BBCTLSD.BAS}}
+{{out tls/BBCTLSD-page.out 访客收到的}}
+{{out tls/BBCTLSD.out 服务器的屏幕}}
+<p>这个例子只接一位访客就停。要一直开着，像<a href="/net/bbcserver">普通电脑上的网页服务器</a>那样包一个循环。卡里没有证书时 FN_tls_serve 返回 -4。</p>
