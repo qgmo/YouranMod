@@ -104,8 +104,11 @@ public class BlockLightSource extends Block {
             BlockPos masterPos = light.master();
             if (masterPos != null && world.isBlockLoaded(masterPos)) {
                 TileEntity m = world.getTileEntity(masterPos);
-                if (m instanceof TileLithoMaster) {
+                if (m instanceof TileLithoMaster && ((TileLithoMaster) m).formed) {
                     ((TileLithoMaster) m).disassemble(pos);
+                } else {
+                    // 主方块失效：同一台还成形着的格一起放回原方块（服主 12-10）
+                    LithoRecovery.revertOrphans(world, masterPos, null);
                 }
             }
             if (!light.noDrop && world.getGameRules().getBoolean("doTileDrops")) {
@@ -142,8 +145,11 @@ public class BlockLightSource extends Block {
         }
         if (!world.isRemote) {
             BlockPos m = ((TileLightSource) te).master();
-            if (world.isBlockLoaded(m) && world.getTileEntity(m) instanceof TileLithoMaster) {
+            if (LithoRecovery.masterValid(world, m)) {
                 LithoGuiHandler.openMain(player, world, m);
+            } else if (world.isBlockLoaded(m)) {
+                // 主方块失效（服主 12-10）：不再静默
+                player.sendStatusMessage(new net.minecraft.util.text.TextComponentTranslation("youranmod.litho.broken"), true);
             }
         }
         return true;

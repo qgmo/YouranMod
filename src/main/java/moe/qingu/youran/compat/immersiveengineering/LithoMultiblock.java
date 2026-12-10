@@ -34,6 +34,8 @@ public final class LithoMultiblock implements MultiblockHandler.IMultiblock {
 
     public static void register() {
         MultiblockHandler.registerMultiblock(INSTANCE);
+        // 修复主方块失效的光刻机时，敲对准台接着成形（同样带沉浸工程的 Post 事件）
+        LithoFormation.hammerFormer = INSTANCE::createStructure;
         YouranMod.LOG.info("已在沉浸工程里登记多方块：光刻机（{}，{} 个方块）", NAME, LithoStructure.blockCount());
     }
 

@@ -1,5 +1,6 @@
 package moe.qingu.youran.litho;
 
+import moe.qingu.youran.YouranMod;
 import moe.qingu.youran.fluid.FluidVariants;
 import moe.qingu.youran.item.ChipNbt;
 import moe.qingu.youran.item.ItemModelled;
@@ -14,7 +15,6 @@ import moe.qingu.youran.logic.litho.LightSpec;
 import moe.qingu.youran.logic.litho.LithoNumbers;
 import moe.qingu.youran.logic.litho.LithoStep;
 import moe.qingu.youran.logic.litho.LithoStructure;
-import moe.qingu.youran.logic.litho.LithoStructure.Part;
 import moe.qingu.youran.logic.litho.LithoStructure.Port;
 import moe.qingu.youran.logic.litho.ResistType;
 import moe.qingu.youran.logic.litho.Solvent;
@@ -57,7 +57,7 @@ import java.util.UUID;
  * （拆开时原样掉回）。前五步每层一遍，层数看掩模；掺杂、金属化的 0.25 硼锭、0.25 铝粉按四分之一记余量。
  *
  * <p>拆开（{@link #disassemble}）：照沉浸工程，敲掉任意一格整台还原；物品格掉出来，罐里的液体、电、对准、正在跑的工序都丢掉；
- * 光源原地不动、只清“已接入”。
+ * 光源原地不动、只清“已接入”。格子被不经过挖掘的手段搬走、换掉时，定期的结构核对（{@link #checkIntegrity}）发现后同样整台拆开。
  */
 public class TileLithoMaster extends TileLithoPart implements ITickable {
     static final String STEAM = "ic2steam";
@@ -450,6 +450,9 @@ public class TileLithoMaster extends TileLithoPart implements ITickable {
             return;
         }
         tickCount++;
+        if (tickCount % INTEGRITY_INTERVAL == 0 && checkIntegrity()) {
+            return;
+        }
         laser.tick();
         drainContainers();
         pushFluid();
@@ -962,36 +965,9 @@ public class TileLithoMaster extends TileLithoPart implements ITickable {
         }
         disassembling = true;
         try {
-            List<BlockPos> parts = new ArrayList<>();
-            List<IBlockState> originals = new ArrayList<>();
-            for (int h = 0; h < LithoStructure.HEIGHT; h++) {
-                for (int l = 0; l < LithoStructure.LENGTH; l++) {
-                    for (int w = 0; w < LithoStructure.WIDTH; w++) {
-                        Part part = LithoParts.partAt(h, l, w);
-                        if (part == null) {
-                            continue;
-                        }
-                        BlockPos p = posOf(h, l, w);
-                        if (!world.isBlockLoaded(p)) {
-                            continue;
-                        }
-                        TileEntity te = world.getTileEntity(p);
-                        if (!(te instanceof TileLithoPart) || !((TileLithoPart) te).formed || !((TileLithoPart) te).masterPos().equals(pos)) {
-                            continue;
-                        }
-                        ((TileLithoPart) te).formed = false;
-                        parts.add(p);
-                        originals.add(LithoParts.original(part));
-                    }
-                }
-            }
             formed = false;
             hum.reset();
             setHumMode(LithoSoundCues.HUM_OFF);
-            TileLightSource light = light();
-            if (light != null && pos.equals(light.master())) {
-                light.link(null);
-            }
             BlockPos dropAt = broken == null ? pos : broken;
             for (ItemStackHandler h : new ItemStackHandler[]{inv, laser.inv}) {
                 for (int i = 0; i < h.getSlots(); i++) {
@@ -1003,17 +979,29 @@ public class TileLithoMaster extends TileLithoPart implements ITickable {
                 }
             }
             laser.release();
-            for (int i = 0; i < parts.size(); i++) {
-                BlockPos p = parts.get(i);
-                IBlockState s = originals.get(i);
-                if (p.equals(broken) || s == null) {
-                    continue;
-                }
-                world.setBlockState(p, s, 3);
-            }
+            // 放回原方块（主方块这格也在里面，成形标记已经清了）、光源清掉接入
+            LithoRecovery.revert(world, pos, facing, mirrored, broken);
         } finally {
             disassembling = false;
         }
+    }
+
+    /** 结构核对的间隔（tick） */
+    static final int INTEGRITY_INTERVAL = 20;
+
+    /**
+     * 结构核对（服主 12-10）：有的搬方块手段不经过正常挖掘（不调 breakBlock），格子被搬走、换掉以后主方块还以为自己是整台。
+     * 每 {@value #INTEGRITY_INTERVAL} tick 核对一次，有不对的就整台拆开（同挖掉一格：东西掉出来，还在的格放回原方块）。
+     * 有格子所在的区块没加载时这回不判断。返回是不是拆了。
+     */
+    boolean checkIntegrity() {
+        String problem = LithoRecovery.structureProblem(world, pos, facing, mirrored);
+        if (problem == null) {
+            return false;
+        }
+        YouranMod.LOG.warn("光刻机 {} 的结构被改动（{}），整台拆开", pos, problem);
+        disassemble(null);
+        return true;
     }
 
     // ---- 界面数据 ----

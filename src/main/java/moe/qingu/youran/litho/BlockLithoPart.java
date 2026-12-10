@@ -44,6 +44,7 @@ import java.util.Locale;
  * 和沉浸工程的金属多方块一样不挡光（小间里不黑）。
  *
  * <p>右键：对准台、黄玻璃开光刻机界面（光源那格见 {@link BlockLightSource}）；拿沉浸工程锤子敲红石口反相。
+ * 主方块失效时（{@link LithoRecovery}）右键提示拿锤子修，锤子敲下去把这一台放回原方块、敲的是对准台时接着重新成形。
  * 被敲掉：整台拆开（{@link TileLithoMaster#disassemble}），这一格掉原来的方块；主方块的物品格掉出来。
  */
 public class BlockLithoPart extends Block {
@@ -258,19 +259,25 @@ public class BlockLithoPart extends Block {
     public boolean onBlockActivated(World world, BlockPos pos, IBlockState state, EntityPlayer player, EnumHand hand, EnumFacing side,
                                     float hitX, float hitY, float hitZ) {
         TileEntity te = world.getTileEntity(pos);
-        if (!(te instanceof TileLithoPart) || !((TileLithoPart) te).formed()) {
-            return false;
-        }
-        TileLithoPart p = (TileLithoPart) te;
+        TileLithoPart p = te instanceof TileLithoPart ? (TileLithoPart) te : null;
         ItemStack held = player.getHeldItem(hand);
+        TileLithoMaster m = p == null ? null : p.master();
+        if (m == null) {
+            // 主方块失效（方块实体被删掉后现建的空壳，或这一格指着的主方块不在了）：不再静默（服主 12-10），提示拿锤子修
+            if (!world.isRemote) {
+                if (isHammer(held)) {
+                    recoverWithHammer(world, pos, state, p, side, player);
+                } else {
+                    player.sendStatusMessage(new TextComponentTranslation("youranmod.litho.broken"), true);
+                }
+            }
+            return true;
+        }
         if (isHammer(held) && p.port() == Port.REDSTONE) {
             if (!world.isRemote) {
-                TileLithoMaster m = p.master();
-                if (m != null) {
-                    m.toggleRedstone();
-                    player.sendStatusMessage(new TextComponentTranslation(m.rsInverted
-                            ? "youranmod.litho.redstone.inverted" : "youranmod.litho.redstone.normal"), true);
-                }
+                m.toggleRedstone();
+                player.sendStatusMessage(new TextComponentTranslation(m.rsInverted
+                        ? "youranmod.litho.redstone.inverted" : "youranmod.litho.redstone.normal"), true);
             }
             return true;
         }
@@ -278,12 +285,34 @@ public class BlockLithoPart extends Block {
             return false;
         }
         if (!world.isRemote) {
-            TileLithoMaster m = p.master();
-            if (m != null) {
-                LithoGuiHandler.openMain(player, world, m.getPos());
-            }
+            LithoGuiHandler.openMain(player, world, m.getPos());
         }
         return true;
+    }
+
+    /**
+     * 锤子敲到主方块失效的格（服主 12-10）：把指着那个主方块的格放回原方块（{@link LithoRecovery#revertOrphans}）；
+     * 敲的是对准台那格时接着照常成形（朝向取被敲的那一面，同第一次成形）。
+     */
+    static void recoverWithHammer(World world, BlockPos pos, IBlockState state, @Nullable TileLithoPart p, EnumFacing side,
+                                  EntityPlayer player) {
+        BlockPos masterPos = p != null && p.formed() ? p.masterPos() : part(state) == Part.ALIGNER ? pos : null;
+        if (masterPos == null) {
+            // 没成形的空壳、不知道是哪一台的：只放回这一格
+            IBlockState original = LithoParts.original(part(state));
+            if (original != null) {
+                world.setBlockState(pos, original, 3);
+            }
+            player.sendStatusMessage(new TextComponentTranslation("youranmod.litho.recovered"), true);
+            return;
+        }
+        LithoRecovery.revertOrphans(world, masterPos, null);
+        if (masterPos.equals(pos) && LithoFormation.hammerFormer != null
+                && LithoParts.matches(Part.ALIGNER, world.getBlockState(pos)) && LithoFormation.hammerFormer.form(world, pos, side, player)) {
+            player.sendStatusMessage(new TextComponentTranslation("youranmod.litho.reformed"), true);
+        } else {
+            player.sendStatusMessage(new TextComponentTranslation("youranmod.litho.recovered"), true);
+        }
     }
 
     // ---- 拆开、掉落 ----
@@ -291,10 +320,17 @@ public class BlockLithoPart extends Block {
     @Override
     public void breakBlock(World world, BlockPos pos, IBlockState state) {
         TileEntity te = world.getTileEntity(pos);
-        if (!world.isRemote && te instanceof TileLithoPart && ((TileLithoPart) te).formed() && !TileLithoMaster.disassembling) {
-            TileLithoMaster m = ((TileLithoPart) te).master();
+        if (!world.isRemote && te instanceof TileLithoPart && !TileLithoMaster.disassembling) {
+            TileLithoPart p = (TileLithoPart) te;
+            TileLithoMaster m = p.formed() ? p.master() : null;
             if (m != null) {
                 m.disassemble(pos);
+            } else if (p.formed()) {
+                // 主方块失效：同一台还成形着的格一起放回原方块，不留半台（服主 12-10）
+                LithoRecovery.revertOrphans(world, p.masterPos(), pos);
+            } else if (part(state) == Part.ALIGNER) {
+                // 挖的是主方块失效后的对准台空壳
+                LithoRecovery.revertOrphans(world, pos, pos);
             }
         }
         super.breakBlock(world, pos, state);
