@@ -17,7 +17,14 @@
 		"HandHeldAdvancedUpgradeMixin",
 		"ContainerHandHeldInventoryMixin",
 		"DynamicHandHeldContainerMixin",
-		"ContainerMeterMixin"
+		"ContainerMeterMixin",
+		"NetworkManagerMixin",
+		"TileEntityResolverMixin",
+		"TileEventTaskMixin",
+		"RequestGuiTaskMixin",
+		"FieldWriteTaskMixin",
+		"ItemEventTaskMixin",
+		"ItemDataTaskMixin"
 	],
 	"client": [],
 	"server": [],
