@@ -4,6 +4,7 @@ import ic2.api.item.IC2Items;
 import ic2.api.recipe.Recipes;
 import moe.qingu.youran.YouranMod;
 import moe.qingu.youran.compat.alchemistry.AlchemistryCompat;
+import moe.qingu.youran.compat.ic2.guard.ProtectionGuard;
 import moe.qingu.youran.logic.boron.Tourmaline;
 import moe.qingu.youran.registry.ModItems;
 import net.minecraft.item.ItemStack;
@@ -25,6 +26,8 @@ public final class Ic2Recipes {
         registerTourmalineCentrifuge();
         OreWashingHooks.registerRecipe();
         CannerEnrichRecipes.register();
+        // 不是配方：这里是“装了 IC2 才走到”的入口，顺带挂上保护区里 IC2 爆炸与镭射的守卫
+        ProtectionGuard.register();
     }
 
     /** 电气石进热能离心机要的最低热量（Claude 11-15 定）：比铁矿石（1500）高一点 */
