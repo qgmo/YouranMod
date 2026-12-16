@@ -9,19 +9,14 @@ package moe.qingu.youran.compat.ic2.guard;
  * 和直接调方块实体的原版物品栏方法（{@code getStackInSlot}、{@code decrStackSize}、{@code setInventorySlotContents}……）
  * 不查，任何模组都能越过主人读、取、改。这里定规矩：
  * <ul>
- *     <li>无侧的物品栏 capability 不给；带面的照 IC2 原样，只有整个方块实体没有一格对外开放时（个人保险箱）也不给——
- *     那时带面的接口本来就什么都放不进、取不出，给出去只会让别的模组读到里面有什么、或者不经检查改写；</li>
+ *     <li>物品栏 capability（无侧与带面的）换成 {@link PersonalItemHandler}：格数照旧，不对外开放的格子读出来是空的、放不进、
+ *     取不出、写不进，对外开放的格子照 IC2 带面的检查；</li>
  *     <li>直接调原版物品栏方法时，不对外开放的格子读出来是空的、取不出、写不进；对外开放的格子照原样（能出的才能取）。</li>
  * </ul>
  * 只是规矩，不碰游戏对象，单元测试直接测。
  */
 public final class PersonalInventoryRules {
     private PersonalInventoryRules() {
-    }
-
-    /** 物品栏 capability 给不给 */
-    public static boolean exposeItemHandler(boolean nullSide, boolean anyOpenSlot) {
-        return !nullSide && anyOpenSlot;
     }
 
     /** 这一格对外开放没有（IC2 定的能进或能出） */
