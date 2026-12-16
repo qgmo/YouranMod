@@ -29,7 +29,19 @@
 		"ContainerHandHeldInventoryMixin",
 		"DynamicHandHeldContainerMixin",
 		"ContainerMeterMixin",
-		"TileEntityInventoryPersonalMixin"
+		"TileEntityInventoryPersonalMixin",
+		"TileEntityMinerMixin",
+		"TileEntityAdvMinerMixin",
+		"TileEntityPumpMixin",
+		"TileEntityTerraMixin",
+		"TfbpChillingMixin",
+		"TfbpCultivationMixin",
+		"TfbpDesertificationMixin",
+		"TfbpFlatificationMixin",
+		"TfbpIrrigationMixin",
+		"TfbpMushroomMixin",
+		"TileEntityNuclearReactorElectricMixin",
+		"TileEntityCropHarvesterMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

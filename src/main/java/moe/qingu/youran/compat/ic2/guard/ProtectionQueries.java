@@ -3,6 +3,7 @@ package moe.qingu.youran.compat.ic2.guard;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayerMP;
+import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.WorldServer;
@@ -13,12 +14,13 @@ import org.apache.logging.log4j.Logger;
 import javax.annotation.Nullable;
 import java.util.Collections;
 import java.util.List;
+import java.util.UUID;
 
 /**
  * 问保护插件（仅服务端主线程）。有 SpongeForge 时由 {@link SpongeQueries} 发 Sponge 事件去问；没有 Sponge 时
  * （单人游戏、纯 Forge）一律答“许”——那时没有保护插件，IC2 照原样。Sponge 是可选的：没有它时 {@link SpongeQueries} 不会被加载。
  *
- * <p>问的过程出错时：打开界面按“不许”（宁可少开一次界面）；爆炸与镭射按“许”（宁可照原样，不让全服的炸药、镭射枪失灵），
+ * <p>问的过程出错时：打开界面按“不许”（宁可少开一次界面）；爆炸、镭射与机器改方块按“许”（宁可照原样，不让全服的炸药、镭射枪、机器失灵），
  * 各记一次日志。
  */
 public final class ProtectionQueries {
@@ -82,10 +84,40 @@ public final class ProtectionQueries {
         }
     }
 
+    /** Sponge 记着的“这一格方块是谁放的”；不知道时为 null */
+    @Nullable
+    public static UUID creator(WorldServer world, BlockPos pos) {
+        if (!SpongeHolder.LOADED) {
+            return null;
+        }
+        try {
+            return SpongeQueries.creator(world, pos);
+        } catch (RuntimeException | LinkageError e) {
+            warnBreak(e);
+            return null;
+        }
+    }
+
+    /**
+     * 机器能不能改这一格（拆、放、换都算）。{@code actor} 是放机器的人（在线时），按他问；为 null 时按没有玩家身份问。
+     * 出错时按“许”（同爆炸与镭射：宁可照原样，不让全服的机器停下）。
+     */
+    public static boolean machineChangeAllowed(WorldServer world, BlockPos target, TileEntity machine, @Nullable EntityPlayerMP actor) {
+        if (!SpongeHolder.LOADED) {
+            return true;
+        }
+        try {
+            return SpongeQueries.machineChange(world, target, machine, actor);
+        } catch (RuntimeException | LinkageError e) {
+            warnBreak(e);
+            return true;
+        }
+    }
+
     private static void warnBreak(Throwable e) {
         if (!warnedBreak) {
             warnedBreak = true;
-            LOG.error("IC2 守卫：问保护插件（破坏）出错，按许处理，保护区里的 IC2 炸药与镭射这时拦不住（只记这一次）", e);
+            LOG.error("IC2 守卫：问保护插件（破坏）出错，按许处理，保护区里的 IC2 炸药、镭射与机器这时拦不住（只记这一次）", e);
         }
     }
 

@@ -32,6 +32,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 /**
  * 有 SpongeForge 时替 IC2 问保护插件（只由 {@link ProtectionQueries} 调用；没有 Sponge 时这个类不会被加载）。
@@ -39,7 +40,8 @@ import java.util.Optional;
  * <ul>
  *     <li>打开界面：玩家主手右键方块（{@link InteractBlockEvent.Secondary.MainHand}）；</li>
  *     <li>镭射打方块：玩家要破坏这一格（{@link ChangeBlockEvent.Pre}，上下文照玩家挖方块时的写）；</li>
- *     <li>爆炸：爆炸前（{@link ExplosionEvent.Pre}）与爆炸要波及这些位置（{@link ExplosionEvent.Detonate}）。</li>
+ *     <li>爆炸：爆炸前（{@link ExplosionEvent.Pre}）与爆炸要波及这些位置（{@link ExplosionEvent.Detonate}）；</li>
+ *     <li>机器改方块：这一格的方块逻辑要动了（{@link ChangeBlockEvent.Pre}），起因是机器，放机器的人在线时跟在后面。</li>
  * </ul>
  * 事件被取消，或者爆炸波及的位置被插件删掉了哪怕一个，就是“不许”。只在服务端主线程调用。
  */
@@ -132,6 +134,40 @@ final class SpongeQueries {
                 return false;
             }
             return detonate.getAffectedLocations().size() == positions.size();
+        }
+    }
+
+    /** Sponge 记着的“这一格方块是谁放的” */
+    @Nullable
+    static UUID creator(WorldServer world, BlockPos pos) {
+        return ((World) (Object) world).getCreator(pos.getX(), pos.getY(), pos.getZ()).orElse(null);
+    }
+
+    /**
+     * 机器 {@code machine} 要改 {@code target} 这一格（拆、放、换）。照 Sponge 在“方块逻辑要动某一格之前”发的
+     * {@link ChangeBlockEvent.Pre} 发一次：起因的根是机器（方块实体）；{@code actor}（放机器的人，在线时）跟在后面，
+     * 上下文的主人、通知者也是他，保护插件按他在那里有没有权限判断。没有 {@code actor} 时不带玩家，上下文写“玩家破坏”
+     * （Universe Guard 只在有主人或“玩家破坏”时才管这类事件），就是按没有玩家身份问。
+     * 根不是玩家，SpongeForge 不会把它转成 Forge 的破坏事件，别的模组看不到这次“问”。
+     */
+    static boolean machineChange(WorldServer world, BlockPos target, net.minecraft.tileentity.TileEntity machine,
+                                 @Nullable EntityPlayerMP actor) {
+        World spongeWorld = (World) (Object) world;
+        try (CauseStackManager.StackFrame frame = Sponge.getCauseStackManager().pushCauseFrame()) {
+            // 最后放进去的排在最前：机器是根，玩家在它后面
+            if (actor != null) {
+                Player player = (Player) (Object) actor;
+                frame.pushCause(player);
+                frame.addContext(EventContextKeys.OWNER, player);
+                frame.addContext(EventContextKeys.NOTIFIER, player);
+            } else {
+                frame.addContext(EventContextKeys.PLAYER_BREAK, spongeWorld);
+            }
+            frame.pushCause(machine);
+            frame.addContext(EventContextKeys.SPAWN_TYPE, SpawnTypes.BLOCK_SPAWNING);
+            ChangeBlockEvent.Pre event = SpongeEventFactory.createChangeBlockEventPre(frame.getCurrentCause(),
+                    Collections.singletonList(location(world, target)));
+            return !Sponge.getEventManager().post(event);
         }
     }
 
