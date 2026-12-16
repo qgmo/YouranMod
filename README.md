@@ -13,3 +13,5 @@ IC2 流体/固体装罐机的富集模式加了“流体 + 物品 → 流体 + �
 芯片线“硅”：电弧炉出硅锭、打粉机与粉碎机出硅粉、装罐机与搅拌机出三氯氢硅（纯度记在流体 NBT 里），IC2 太阳能蒸馏机与沉浸原油精馏塔提纯，都用 Mixin 接进各机器；有 JEI 时显示这些配方。
 
 暮色森林拆解台（`moe.qingu.youran.compat.twilightforest.UncraftGuard`，Mixin 在 `mixin.twilightforest`，没装暮色森林时不注册）：会刷物、洗数据的拆解不显示材料，同放进没有配方的东西；规则在 `logic.uncraft.UncraftRules`，写死的名单在 `UncraftBuiltins`，另加的名单在 `config/youranmod.cfg` 的 `uncrafting` 节。装了 Twilight Tweaks 时，JEI 的“拆解”页按代码里的规则藏起拆不了的配方、候选显示成拆解台实际给的那种（`compat.jei.TwilightUncrafting`；配置另加的名单客户端不知道，照旧显示）。
+
+IC2 手持物品界面（工具箱、收容箱、扫描仪等）开着时，那件物品被别处减成 0 个（`/clear`、SpongeForge 下丢出主手物品、放进物品展示框等），IC2 关界面保存时会抛崩溃报告、最后崩服：用 Mixin 改成记一条警告、界面清空收尾（`moe.qingu.youran.compat.ic2.HandHeldRescue`，Mixin 是 `mixin.ic2.HandHeldInventoryMixin`）。已经存进那件物品数据的内容随物品走、不另外掉出，只有还没存进去的掉在玩家脚下。另外：高级弹出 / 高级抽入升级界面的设置被客户端写成空值时保存不再空指针（`HandHeldAdvancedUpgradeMixin`），电能表界面同理（`ContainerMeterMixin`）；手持物品界面关闭时再出别的错只记日志、容器照常关（`ContainerHandHeldInventoryMixin`、`DynamicHandHeldContainerMixin`）。容器物品已经不在玩家身上时（照 IC2 自己的判据），界面在关掉之前就封住：点击不执行（`compat.ic2.HandHeldClickGuard`）、按物品栏接口也取不出东西，免得被移走的那件物品里和玩家手上各有一份。

@@ -15,7 +15,7 @@ import java.util.List;
  * </ul>
  */
 public final class MixinSetup {
-    /** 修补 IC2 的类（装罐机反应配方、太阳能蒸馏机提纯三氯氢硅）：没装 IC2 时不注册（目标类不存在） */
+    /** 修补 IC2 的类（装罐机反应配方、太阳能蒸馏机提纯三氯氢硅、手持物品界面关闭时出错不崩服）：没装 IC2 时不注册（目标类不存在） */
     public static final String IC2_CONFIG = "mixins.youranmod.ic2.json";
     /** 修补沉浸工程的类（搅拌机按比例换流体）：没装沉浸工程时不注册 */
     public static final String IE_CONFIG = "mixins.youranmod.ie.json";

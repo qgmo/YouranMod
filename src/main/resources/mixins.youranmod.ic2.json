@@ -12,7 +12,12 @@
 		"InvSlotConsumableLiquidByListAccessor",
 		"FluidsHandlerMixin",
 		"TileEntityOreWashingMixin",
-		"TileEntityStandardMachineMixin"
+		"TileEntityStandardMachineMixin",
+		"HandHeldInventoryMixin",
+		"HandHeldAdvancedUpgradeMixin",
+		"ContainerHandHeldInventoryMixin",
+		"DynamicHandHeldContainerMixin",
+		"ContainerMeterMixin"
 	],
 	"client": [],
 	"server": [],
