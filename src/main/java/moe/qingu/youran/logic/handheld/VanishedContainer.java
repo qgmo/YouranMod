@@ -42,6 +42,20 @@ public final class VanishedContainer {
     }
 
     /**
+     * 界面是不是该“封住”（不让取放、点击不执行）：服务端逻辑里，容器物品已经不在开界面的玩家身上
+     * （照 IC2 自己的判据：鼠标和物品栏里都找不到那件；容器物品成了 0 个也算）。
+     *
+     * <p>为什么要封：从容器物品离开玩家到界面关掉之间（至多同一 tick 里排在后面的包），界面里的东西还拿得出来，
+     * 而被移走的那件物品的数据里还留着同样的东西——拿出来就是多一份。修之前这种情况以崩服收场，修之后不崩了，所以必须拦。
+     *
+     * @param simulating        是不是在服务端逻辑里
+     * @param containerOnPlayer 容器物品还在不在玩家身上（IC2 的 {@code getPlayerInventoryIndex() >= -1}）
+     */
+    public static boolean sealed(boolean simulating, boolean containerOnPlayer) {
+        return simulating && !containerOnPlayer;
+    }
+
+    /**
      * 界面里一格的东西有多少件还没存进容器物品的数据。
      *
      * @param key        这一格现在是什么（判断“同一种东西”用 {@code equals}）；{@code count} 不大于 0 时不看
