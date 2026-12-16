@@ -43,6 +43,15 @@ class VanishedContainerTest {
         }
     }
 
+    /** 封住界面：只在服务端、容器物品不在玩家身上时 */
+    @Test
+    void sealedOnlyOnServerWhenContainerLeftThePlayer() {
+        assertTrue(VanishedContainer.sealed(true, false));
+        assertFalse(VanishedContainer.sealed(true, true));
+        assertFalse(VanishedContainer.sealed(false, false));
+        assertFalse(VanishedContainer.sealed(false, true));
+    }
+
     @Test
     void unsavedWholeSlotWhenNothingSaved() {
         assertEquals(5, VanishedContainer.unsaved("iron", 5, null, 0));

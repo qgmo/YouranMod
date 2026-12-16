@@ -15,6 +15,7 @@ import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
  * IC2 手持物品界面（工具箱、收容箱、作物分析仪、扫描仪、EU 表、升级配置的共同基类）：{@code save()} 开头，
@@ -41,6 +42,45 @@ public abstract class HandHeldInventoryMixin {
     /** 已经按“容器物品没了”收过尾 */
     @Unique
     private boolean youran$vanished;
+
+    @Shadow
+    protected abstract int getPlayerInventoryIndex();
+
+    /**
+     * 容器物品已经不在玩家身上（服务端、IC2 还没清空这个界面时）：界面当成空的，什么都取不出来。
+     * 点击由容器那边的检查先拦掉（{@code HandHeldClickGuard}）；这里拦的是不经过点击、直接按物品栏接口取东西的
+     * （别的模组按“打开的容器”整理 / 取物的包、插件经 Sponge 的物品栏接口）。IC2 自己保存时直接读数组，不受影响。
+     */
+    @Unique
+    private boolean youran$sealed() {
+        if (cleared || !IC2.platform.isSimulating()) {
+            return false;
+        }
+        return VanishedContainer.sealed(true, containerStack != null && getPlayerInventoryIndex() >= -1);
+    }
+
+    // 这三个是原版物品栏接口的方法：开发环境里叫前一个名字，服务器上（SRG 名）叫后一个；注解处理器在 IC2 这个类上
+    // 查不到它们的映射，所以两个名字都写上，打上其中一个就行
+    @Inject(method = {"getStackInSlot(I)Lnet/minecraft/item/ItemStack;", "func_70301_a(I)Lnet/minecraft/item/ItemStack;"}, at = @At("HEAD"), cancellable = true)
+    private void youran$sealedGet(int slot, CallbackInfoReturnable<ItemStack> cir) {
+        if (youran$sealed()) {
+            cir.setReturnValue(ItemStack.EMPTY);
+        }
+    }
+
+    @Inject(method = {"decrStackSize(II)Lnet/minecraft/item/ItemStack;", "func_70298_a(II)Lnet/minecraft/item/ItemStack;"}, at = @At("HEAD"), cancellable = true)
+    private void youran$sealedTake(int slot, int amount, CallbackInfoReturnable<ItemStack> cir) {
+        if (youran$sealed()) {
+            cir.setReturnValue(ItemStack.EMPTY);
+        }
+    }
+
+    @Inject(method = {"removeStackFromSlot(I)Lnet/minecraft/item/ItemStack;", "func_70304_b(I)Lnet/minecraft/item/ItemStack;"}, at = @At("HEAD"), cancellable = true)
+    private void youran$sealedRemove(int slot, CallbackInfoReturnable<ItemStack> cir) {
+        if (youran$sealed()) {
+            cir.setReturnValue(ItemStack.EMPTY);
+        }
+    }
 
     @Inject(method = "save()V", at = @At("HEAD"), cancellable = true)
     private void youran$containerVanished(CallbackInfo ci) {
