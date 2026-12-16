@@ -12,7 +12,10 @@
 		"InvSlotConsumableLiquidByListAccessor",
 		"FluidsHandlerMixin",
 		"TileEntityOreWashingMixin",
-		"TileEntityStandardMachineMixin",
+		"TileEntityStandardMachineMixin"
+	],
+	"client": [],
+	"server": [
 		"NetworkManagerMixin",
 		"TileEntityResolverMixin",
 		"TileEventTaskMixin",
@@ -21,8 +24,6 @@
 		"ItemEventTaskMixin",
 		"ItemDataTaskMixin"
 	],
-	"client": [],
-	"server": [],
 	"injectors": {
 		"defaultRequire": 1
 	}
