@@ -25,6 +25,8 @@ import java.util.UUID;
  *
  * <p>节流：答案按“格子 + 身份”记一阵子（{@link MachineAnswerCache}，许的 {@value MachineRules#ALLOW_TTL} 毫秒、不许的
  * {@value MachineRules#DENY_TTL} 毫秒），同一格不会每 tick 都问；被拦的记日志，同一台机器一分钟最多一条。
+ * 按放置者问时，保护插件在这一问里发给他的话（如 Universe Guard 的“没有权限”快捷栏提示）不发给他（{@link ReplyMute}）：
+ * 机器每扫一个新格子就要问一次，不然他会一直收到提示。
  *
  * <p>只在服务端主线程、装了 Sponge 时问；没有 Sponge（单人游戏）一律照原样。目标格所在区块没加载时不问（不为此加载区块）。
  */
@@ -33,6 +35,7 @@ public final class MachineGuard {
     private static final MachineAnswerCache ANSWERS = new MachineAnswerCache(MachineRules.ALLOW_TTL, MachineRules.DENY_TTL,
             MachineRules.CACHE_CAPACITY, System::currentTimeMillis);
     private static final WarnLimiter WARNINGS = new WarnLimiter(60_000L, 256, System::currentTimeMillis);
+    private static final ReplyMute REPLIES = new ReplyMute(Thread::currentThread);
 
     /** 正在改造的地形转换机（改造在主线程里同步做完，不会嵌套） */
     @Nullable
@@ -56,12 +59,21 @@ public final class MachineGuard {
         if (known != null) {
             return known;
         }
-        boolean allowed = ProtectionQueries.machineChangeAllowed(server, target, machine, actor);
+        boolean allowed;
+        // 这一问是替放置者问的，保护插件拒绝时发给他的提示（UG 每问一格发一条快捷栏提示）不发给他，见 ReplyMute
+        try (ReplyMute.Scope ignored = REPLIES.mute(actor == null ? null : actor.connection)) {
+            allowed = ProtectionQueries.machineChangeAllowed(server, target, machine, actor);
+        }
         ANSWERS.put(dim, target.getX(), target.getY(), target.getZ(), actorId, allowed);
         if (!allowed) {
             warn(machine, actor, dim, target);
         }
         return allowed;
+    }
+
+    /** 发给这个网络处理器（玩家）的聊天包这时要不要丢掉：正在替这个玩家问保护插件时丢（只由网络处理器的 Mixin 调用） */
+    public static boolean mutesRepliesTo(Object netHandler) {
+        return REPLIES.drops(netHandler);
     }
 
     /** 地形转换机开始一次改造（之后蓝图里的改方块都算它的） */
