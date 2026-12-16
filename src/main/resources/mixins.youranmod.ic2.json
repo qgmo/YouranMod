@@ -12,7 +12,8 @@
 		"InvSlotConsumableLiquidByListAccessor",
 		"FluidsHandlerMixin",
 		"TileEntityOreWashingMixin",
-		"TileEntityStandardMachineMixin"
+		"TileEntityStandardMachineMixin",
+		"TileEntityInventoryCapabilityMixin"
 	],
 	"client": [],
 	"server": [
@@ -27,7 +28,8 @@
 		"HandHeldAdvancedUpgradeMixin",
 		"ContainerHandHeldInventoryMixin",
 		"DynamicHandHeldContainerMixin",
-		"ContainerMeterMixin"
+		"ContainerMeterMixin",
+		"TileEntityInventoryPersonalMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1
