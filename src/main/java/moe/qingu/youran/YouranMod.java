@@ -87,6 +87,8 @@ public final class YouranMod {
         // 工业时代 2：保护区里的爆炸与镭射交给保护插件判断（软依赖，没装 IC2 时不加载这个类）
         if (net.minecraftforge.fml.common.Loader.isModLoaded("ic2")) {
             moe.qingu.youran.compat.ic2.guard.ProtectionGuard.register();
+            // 别的模组的界面接着个人保险箱、交易机时，开放的格子变了就把界面重发给玩家（客户端的预判对不上时纠正）
+            moe.qingu.youran.compat.ic2.guard.PersonalResync.register();
         }
         if (event.getSide().isClient()) {
             moe.qingu.youran.client.network.ClientNetwork.init();
