@@ -12,12 +12,7 @@
 		"InvSlotConsumableLiquidByListAccessor",
 		"FluidsHandlerMixin",
 		"TileEntityOreWashingMixin",
-		"TileEntityStandardMachineMixin",
-		"HandHeldInventoryMixin",
-		"HandHeldAdvancedUpgradeMixin",
-		"ContainerHandHeldInventoryMixin",
-		"DynamicHandHeldContainerMixin",
-		"ContainerMeterMixin"
+		"TileEntityStandardMachineMixin"
 	],
 	"client": [],
 	"server": [
@@ -27,7 +22,12 @@
 		"RequestGuiTaskMixin",
 		"FieldWriteTaskMixin",
 		"ItemEventTaskMixin",
-		"ItemDataTaskMixin"
+		"ItemDataTaskMixin",
+		"HandHeldInventoryMixin",
+		"HandHeldAdvancedUpgradeMixin",
+		"ContainerHandHeldInventoryMixin",
+		"DynamicHandHeldContainerMixin",
+		"ContainerMeterMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1
