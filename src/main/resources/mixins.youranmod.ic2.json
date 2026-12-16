@@ -41,7 +41,8 @@
 		"TfbpIrrigationMixin",
 		"TfbpMushroomMixin",
 		"TileEntityNuclearReactorElectricMixin",
-		"TileEntityCropHarvesterMixin"
+		"TileEntityCropHarvesterMixin",
+		"NetHandlerPlayServerReplyMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1
