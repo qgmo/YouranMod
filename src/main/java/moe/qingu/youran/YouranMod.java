@@ -84,6 +84,10 @@ public final class YouranMod {
         }
         // Carry On：光刻机的方块不能搬（用它的 IMC 接口，不写整合包配置；服主 11-16）
         moe.qingu.youran.compat.carryon.CarryOnCompat.sendBlacklist();
+        // 工业时代 2：保护区里的爆炸与镭射交给保护插件判断（软依赖，没装 IC2 时不加载这个类）
+        if (net.minecraftforge.fml.common.Loader.isModLoaded("ic2")) {
+            moe.qingu.youran.compat.ic2.guard.ProtectionGuard.register();
+        }
         if (event.getSide().isClient()) {
             moe.qingu.youran.client.network.ClientNetwork.init();
         }

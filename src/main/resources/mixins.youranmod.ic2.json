@@ -20,7 +20,15 @@
 		"ContainerMeterMixin"
 	],
 	"client": [],
-	"server": [],
+	"server": [
+		"NetworkManagerMixin",
+		"TileEntityResolverMixin",
+		"TileEventTaskMixin",
+		"RequestGuiTaskMixin",
+		"FieldWriteTaskMixin",
+		"ItemEventTaskMixin",
+		"ItemDataTaskMixin"
+	],
 	"injectors": {
 		"defaultRequire": 1
 	}
